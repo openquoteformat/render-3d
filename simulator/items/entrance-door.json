@@ -1,0 +1,203 @@
+{
+  "oqf": "0.1",
+  "tariff": {
+    "id": "demo_doors",
+    "version": "2026.1"
+  },
+  "product": "door_alu",
+  "stage": "quote",
+  "quantity": 1,
+  "status": "ok",
+  "properties": [
+    {
+      "id": "width",
+      "visible": true,
+      "value": 900,
+      "origin": "default"
+    },
+    {
+      "id": "height",
+      "visible": true,
+      "value": 2100,
+      "origin": "default"
+    },
+    {
+      "id": "model",
+      "visible": true,
+      "value": "glazed_half",
+      "origin": "input",
+      "allowed": [
+        "plain",
+        "grooves",
+        "glazed_strip",
+        "glazed_half"
+      ]
+    },
+    {
+      "id": "privacy",
+      "visible": true,
+      "value": "frosted",
+      "origin": "default",
+      "allowed": [
+        "clear",
+        "frosted"
+      ]
+    },
+    {
+      "id": "exterior",
+      "visible": true,
+      "value": "green",
+      "origin": "input",
+      "allowed": [
+        "anthracite",
+        "white",
+        "green"
+      ]
+    },
+    {
+      "id": "interior",
+      "visible": true,
+      "value": "white",
+      "origin": "default",
+      "allowed": [
+        "white",
+        "anthracite"
+      ]
+    },
+    {
+      "id": "hinge",
+      "visible": true,
+      "value": "right",
+      "origin": "input",
+      "allowed": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "direction",
+      "visible": true,
+      "value": "outward",
+      "origin": "input",
+      "allowed": [
+        "inward",
+        "outward"
+      ]
+    },
+    {
+      "id": "lock",
+      "visible": true,
+      "value": "manual",
+      "origin": "default",
+      "allowed": [
+        "manual",
+        "motorised"
+      ]
+    }
+  ],
+  "components": [],
+  "messages": [],
+  "lines": [
+    {
+      "id": "base",
+      "kind": "base",
+      "label": "Aluminium entrance door",
+      "amount": "1410.00",
+      "discountCode": "door",
+      "visibility": "customer"
+    },
+    {
+      "id": "model",
+      "kind": "option",
+      "label": "Panel model: Half glazed",
+      "amount": "340.00",
+      "discountCode": "door",
+      "visibility": "customer"
+    },
+    {
+      "id": "exterior",
+      "kind": "option",
+      "label": "Outside colour: Fir green RAL 6009",
+      "amount": "84.60",
+      "discountCode": "color",
+      "visibility": "customer"
+    },
+    {
+      "id": "eco_pmcb",
+      "kind": "eco",
+      "label": "Eco-contribution, building products",
+      "amount": "1.12",
+      "discountCode": "door",
+      "visibility": "customer",
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard"
+    }
+  ],
+  "unitTotal": "1834.60",
+  "total": "1834.60",
+  "eco": [
+    {
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard",
+      "unitAmount": "1.12",
+      "total": "1.12"
+    }
+  ],
+  "measures": [
+    {
+      "id": "weight",
+      "unit": "KGM",
+      "value": 62.49,
+      "total": 62.49
+    }
+  ],
+  "performances": [
+    {
+      "id": "ud",
+      "value": 1.9,
+      "unitText": "W/(m²·K)",
+      "standard": "EN ISO 10077-1"
+    },
+    {
+      "id": "burglar",
+      "value": "RC1 N",
+      "standard": "EN 1627"
+    },
+    {
+      "id": "aev",
+      "value": "A*3 E*5A V*C2",
+      "standard": "EN 12207, EN 12208, EN 12210"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "ce",
+      "scheme": "CE",
+      "label": "CE marking",
+      "reference": "EN 14351-1"
+    }
+  ],
+  "orderCode": "D-900x2100-glazed_half",
+  "visual": {
+    "type": "door/entrance",
+    "supplier": "demo",
+    "width": 900,
+    "height": 2100,
+    "interiorColor": {
+      "ral": "9016"
+    },
+    "exteriorColor": {
+      "ral": "6009",
+      "finish": "satin"
+    },
+    "hinge": "right",
+    "opening": "outward",
+    "panel": "glazed-half",
+    "glazing": {
+      "gloss": 0.5,
+      "frosted": true
+    }
+  },
+  "ignored": [],
+  "rejected": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "demo-pergola-2",
+  "product": "Demo wall-mounted pergola",
+  "visual": {
+    "type": "pergola/bioclimatic",
+    "width": 3600,
+    "depth": 3000,
+    "height": 2500,
+    "posts": 2,
+    "structureColor": { "ral": "9016", "finish": "satin" },
+    "bladeColor": { "ral": "9016", "finish": "satin" },
+    "bladeAngle": 20,
+    "led": "blades",
+    "ledColor": "#ffe2b0"
+  },
+  "components": []
+}

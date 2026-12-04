@@ -1,0 +1,27 @@
+[
+  {
+    "id": "window-shutter",
+    "label": "Window, 2 sashes, with a roller shutter",
+    "url": "items/window-shutter.json"
+  },
+  {
+    "id": "window-single",
+    "label": "Window, 1 sash",
+    "url": "items/window-single.json"
+  },
+  {
+    "id": "pergola-led",
+    "label": "Pergola with LED lighting",
+    "url": "items/pergola-led.json"
+  },
+  {
+    "id": "entrance-door",
+    "label": "Entrance door, half glazed, green",
+    "url": "items/entrance-door.json"
+  },
+  {
+    "id": "roller-shutter",
+    "label": "Roller shutter alone",
+    "url": "items/roller-shutter.json"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "id": "demo-gate-sliding",
+  "product": "Demo sliding gate",
+  "visual": {
+    "type": "gate/sliding",
+    "width": 4000,
+    "height": 1700,
+    "infill": "slats",
+    "slatDirection": "horizontal",
+    "color": { "ral": "9005", "finish": "satin" },
+    "opening": "left",
+    "open": 0,
+    "motor": true
+  },
+  "components": []
+}

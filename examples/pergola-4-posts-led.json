@@ -1,0 +1,16 @@
+{
+  "id": "demo-pergola-1",
+  "product": "Demo bioclimatic pergola",
+  "visual": {
+    "type": "pergola/bioclimatic",
+    "width": 4200,
+    "depth": 3600,
+    "height": 2600,
+    "posts": 4,
+    "structureColor": { "ral": "7016", "finish": "textured" },
+    "bladeColor": { "ral": "7016", "finish": "satin" },
+    "bladeAngle": 45,
+    "led": "perimeter"
+  },
+  "components": []
+}

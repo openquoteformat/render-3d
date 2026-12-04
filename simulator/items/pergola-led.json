@@ -1,0 +1,158 @@
+{
+  "oqf": "0.1",
+  "tariff": {
+    "id": "demo_outdoor",
+    "version": "2026.1"
+  },
+  "product": "bioclim_px",
+  "stage": "quote",
+  "quantity": 1,
+  "status": "ok",
+  "properties": [
+    {
+      "id": "width",
+      "visible": true,
+      "value": 4500,
+      "origin": "input"
+    },
+    {
+      "id": "projection",
+      "visible": true,
+      "value": 3500,
+      "origin": "default"
+    },
+    {
+      "id": "passage_height",
+      "visible": true,
+      "value": 2500,
+      "origin": "default"
+    },
+    {
+      "id": "structure_color",
+      "visible": true,
+      "value": "ral7016",
+      "origin": "default",
+      "allowed": [
+        "ral9016",
+        "ral7016"
+      ]
+    },
+    {
+      "id": "power_supply",
+      "visible": true,
+      "value": true,
+      "origin": "default"
+    },
+    {
+      "id": "lighting",
+      "visible": true,
+      "value": "led",
+      "origin": "input",
+      "allowed": [
+        "none",
+        "led"
+      ]
+    },
+    {
+      "id": "front_closure",
+      "visible": true,
+      "value": "none",
+      "origin": "default",
+      "allowed": [
+        "none",
+        "screen"
+      ]
+    },
+    {
+      "id": "drain_side",
+      "visible": true,
+      "value": null,
+      "origin": "none",
+      "allowed": [
+        "left",
+        "right"
+      ]
+    }
+  ],
+  "components": [
+    {
+      "id": "left_screen",
+      "instances": []
+    },
+    {
+      "id": "right_screen",
+      "instances": []
+    },
+    {
+      "id": "front_screen",
+      "instances": []
+    }
+  ],
+  "messages": [],
+  "lines": [
+    {
+      "id": "base",
+      "kind": "base",
+      "label": "Bioclimatic pergola PX",
+      "amount": "9730.00",
+      "discountCode": "pergola",
+      "visibility": "customer"
+    },
+    {
+      "id": "lighting",
+      "kind": "option",
+      "label": "Lighting: Perimeter LED, radio dimmer",
+      "amount": "490.00",
+      "discountCode": "accessories",
+      "visibility": "customer"
+    },
+    {
+      "id": "eco_pmcb",
+      "kind": "eco",
+      "label": "Eco-contribution, building products",
+      "amount": "6.15",
+      "discountCode": "pergola",
+      "visibility": "customer",
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard"
+    }
+  ],
+  "unitTotal": "10220.00",
+  "total": "10220.00",
+  "eco": [
+    {
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard",
+      "unitAmount": "6.15",
+      "total": "6.15"
+    }
+  ],
+  "measures": [
+    {
+      "id": "weight",
+      "unit": "KGM",
+      "value": 341.5,
+      "total": 341.5
+    }
+  ],
+  "orderCode": "PX-4500x3500-ral7016",
+  "visual": {
+    "type": "pergola/bioclimatic",
+    "supplier": "demo",
+    "model": "px",
+    "width": 4500,
+    "depth": 3500,
+    "height": 2500,
+    "posts": 4,
+    "structureColor": {
+      "ral": "7016"
+    },
+    "bladeColor": {
+      "ral": "7016"
+    },
+    "bladeAngle": 0,
+    "led": "perimeter"
+  },
+  "ignored": [],
+  "rejected": []
+}

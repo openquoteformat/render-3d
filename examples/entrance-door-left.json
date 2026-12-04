@@ -1,0 +1,33 @@
+{
+  "id": "demo-door-1",
+  "product": "Demo entrance door",
+  "visual": {
+    "type": "door/entrance",
+    "model": "Demo Panel A",
+    "width": 1000,
+    "height": 2150,
+    "hinge": "left",
+    "opening": "inward",
+    "panel": "glazed-strip",
+    "interiorColor": {
+      "ral": "9016"
+    },
+    "exteriorColor": {
+      "ral": "6005",
+      "finish": "satin"
+    },
+    "glazing": {
+      "gloss": 0.6,
+      "frosted": true
+    },
+    "handle": {
+      "height": 1050,
+      "color": {
+        "ral": "9006"
+      },
+      "style": "bar"
+    },
+    "material": "alu"
+  },
+  "components": []
+}

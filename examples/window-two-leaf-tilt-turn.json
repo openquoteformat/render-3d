@@ -1,0 +1,39 @@
+{
+  "id": "demo-window-1",
+  "product": "Demo tilt-turn window",
+  "visual": {
+    "type": "window/tilt-turn",
+    "model": "Demo Line 70",
+    "width": 1400,
+    "height": 1250,
+    "leaves": [
+      {
+        "opening": "tilt-turn",
+        "hinge": "left"
+      },
+      {
+        "opening": "tilt-turn",
+        "hinge": "right"
+      }
+    ],
+    "interiorColor": {
+      "ral": "9016",
+      "finish": "satin"
+    },
+    "exteriorColor": {
+      "ral": "7016",
+      "finish": "textured"
+    },
+    "glazing": {
+      "gloss": 0.8
+    },
+    "handle": {
+      "height": 650,
+      "color": {
+        "ral": "9006"
+      }
+    },
+    "material": "pvc"
+  },
+  "components": []
+}

@@ -1,0 +1,380 @@
+{
+  "oqf": "0.1",
+  "tariff": {
+    "id": "demo_windows",
+    "version": "2026.1"
+  },
+  "market": "FR",
+  "product": "pvc_2",
+  "stage": "quote",
+  "quantity": 1,
+  "status": "ok",
+  "properties": [
+    {
+      "id": "width",
+      "visible": true,
+      "value": 1800,
+      "origin": "input"
+    },
+    {
+      "id": "height",
+      "visible": true,
+      "value": 1400,
+      "origin": "input"
+    },
+    {
+      "id": "opening",
+      "visible": true,
+      "value": "tilt_turn",
+      "origin": "default",
+      "allowed": [
+        "tilt_turn",
+        "casement",
+        "fixed"
+      ]
+    },
+    {
+      "id": "hinge",
+      "visible": false,
+      "value": null,
+      "origin": "hidden",
+      "allowed": []
+    },
+    {
+      "id": "interior",
+      "visible": true,
+      "value": "white",
+      "origin": "default",
+      "allowed": [
+        "white",
+        "anthracite"
+      ]
+    },
+    {
+      "id": "exterior",
+      "visible": true,
+      "value": "anthracite",
+      "origin": "input",
+      "allowed": [
+        "white",
+        "anthracite"
+      ]
+    },
+    {
+      "id": "glazing_type",
+      "visible": true,
+      "value": "double",
+      "origin": "default",
+      "allowed": [
+        "double",
+        "triple",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "glass",
+      "visible": true,
+      "value": "frosted",
+      "origin": "input",
+      "allowed": [
+        "clear",
+        "frosted"
+      ]
+    },
+    {
+      "id": "handle_height",
+      "visible": true,
+      "value": 900,
+      "origin": "input"
+    }
+  ],
+  "components": [
+    {
+      "id": "shutter",
+      "instances": [
+        {
+          "product": "rs_box",
+          "stage": "quote",
+          "quantity": 1,
+          "status": "ok",
+          "properties": [
+            {
+              "id": "width",
+              "visible": true,
+              "value": 1800,
+              "origin": "bound"
+            },
+            {
+              "id": "height",
+              "visible": true,
+              "value": 1400,
+              "origin": "bound"
+            },
+            {
+              "id": "box_shape",
+              "visible": true,
+              "value": "round",
+              "origin": "default",
+              "allowed": [
+                "round",
+                "chamfered",
+                "square"
+              ]
+            },
+            {
+              "id": "slat_color",
+              "visible": true,
+              "value": "anthracite",
+              "origin": "input",
+              "allowed": [
+                "white",
+                "anthracite",
+                "oak"
+              ]
+            },
+            {
+              "id": "motor",
+              "visible": true,
+              "value": "radio",
+              "origin": "input",
+              "allowed": [
+                "strap",
+                "radio"
+              ]
+            }
+          ],
+          "components": [],
+          "messages": [],
+          "lines": [
+            {
+              "id": "base",
+              "kind": "base",
+              "label": "Roller shutter, external box",
+              "amount": "260.00",
+              "discountCode": "shutter",
+              "visibility": "customer"
+            },
+            {
+              "id": "slat_color",
+              "kind": "option",
+              "label": "Slat colour: Anthracite grey RAL 7016",
+              "amount": "22.00",
+              "discountCode": "color",
+              "visibility": "customer"
+            },
+            {
+              "id": "motor",
+              "kind": "option",
+              "label": "Operation: Radio motor",
+              "amount": "189.00",
+              "discountCode": "motor",
+              "visibility": "customer"
+            },
+            {
+              "id": "eco_pmcb",
+              "kind": "eco",
+              "label": "Eco-contribution, building products",
+              "amount": "0.29",
+              "discountCode": "shutter",
+              "visibility": "customer",
+              "scheme": "FR-REP-PMCB",
+              "taxCategory": "standard"
+            },
+            {
+              "id": "eco_deee",
+              "kind": "eco",
+              "label": "Eco-contribution, electrical equipment",
+              "amount": "0.35",
+              "discountCode": "shutter",
+              "visibility": "customer",
+              "scheme": "FR-DEEE",
+              "taxCategory": "standard"
+            }
+          ],
+          "unitTotal": "471.00",
+          "total": "471.00",
+          "eco": [
+            {
+              "scheme": "FR-REP-PMCB",
+              "taxCategory": "standard",
+              "unitAmount": "0.29",
+              "total": "0.29"
+            },
+            {
+              "scheme": "FR-DEEE",
+              "taxCategory": "standard",
+              "unitAmount": "0.35",
+              "total": "0.35"
+            }
+          ],
+          "measures": [
+            {
+              "id": "weight",
+              "unit": "KGM",
+              "value": 15.876,
+              "total": 15.876
+            }
+          ],
+          "orderCode": "RS-1800x1400",
+          "visual": {
+            "type": "roller-shutter/external",
+            "supplier": "demo",
+            "width": 1800,
+            "height": 1400,
+            "box": {
+              "kind": "external",
+              "color": {
+                "ral": "9016"
+              },
+              "shape": "round",
+              "size": 150
+            },
+            "slatColor": {
+              "hex": "#383e42",
+              "finish": "matt"
+            },
+            "guideColor": {
+              "ral": "9016"
+            },
+            "open": 0.75,
+            "mount": "top"
+          },
+          "ignored": [],
+          "rejected": []
+        }
+      ]
+    }
+  ],
+  "messages": [],
+  "lines": [
+    {
+      "id": "base",
+      "kind": "base",
+      "label": "PVC window, 2 sashes",
+      "amount": "701.00",
+      "discountCode": "window",
+      "visibility": "customer"
+    },
+    {
+      "id": "exterior",
+      "kind": "option",
+      "label": "Outside colour: Anthracite grey RAL 7016",
+      "amount": "56.08",
+      "discountCode": "color",
+      "visibility": "customer"
+    },
+    {
+      "id": "glass",
+      "kind": "option",
+      "label": "Glass: Frosted (obscured)",
+      "amount": "70.56",
+      "discountCode": "glazing",
+      "visibility": "customer"
+    },
+    {
+      "id": "eco_pmcb",
+      "kind": "eco",
+      "label": "Eco-contribution, building products",
+      "amount": "1.30",
+      "discountCode": "window",
+      "visibility": "customer",
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard"
+    }
+  ],
+  "unitTotal": "1298.64",
+  "total": "1298.64",
+  "eco": [
+    {
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard",
+      "unitAmount": "1.59",
+      "total": "1.59"
+    },
+    {
+      "scheme": "FR-DEEE",
+      "taxCategory": "standard",
+      "unitAmount": "0.35",
+      "total": "0.35"
+    }
+  ],
+  "measures": [
+    {
+      "id": "weight",
+      "unit": "KGM",
+      "value": 88.256,
+      "total": 88.256
+    }
+  ],
+  "performances": [
+    {
+      "id": "uw",
+      "value": 1.3,
+      "unitText": "W/(m²·K)",
+      "standard": "EN ISO 10077-1"
+    },
+    {
+      "id": "sw",
+      "value": 0.62,
+      "standard": "EN 410"
+    },
+    {
+      "id": "acoustic",
+      "value": 30,
+      "unit": "2N",
+      "standard": "EN ISO 10140"
+    },
+    {
+      "id": "aev",
+      "value": "A*4 E*7B V*A2",
+      "standard": "EN 12207, EN 12208, EN 12210"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "ce",
+      "scheme": "CE",
+      "label": "CE marking",
+      "reference": "EN 14351-1"
+    },
+    {
+      "id": "nf",
+      "scheme": "NF",
+      "label": "NF joinery mark (fictitious)",
+      "level": "Th11 AC1"
+    }
+  ],
+  "orderCode": "W2-1800x1400-tilt_turn",
+  "visual": {
+    "type": "window/casement",
+    "supplier": "demo",
+    "width": 1800,
+    "height": 1400,
+    "leaves": [
+      {
+        "opening": "tilt-turn",
+        "hinge": "left"
+      },
+      {
+        "opening": "tilt-turn",
+        "hinge": "right"
+      }
+    ],
+    "interiorColor": {
+      "ral": "9016"
+    },
+    "exteriorColor": {
+      "ral": "7016",
+      "finish": "textured"
+    },
+    "glazing": {
+      "gloss": 0.6,
+      "frosted": true
+    },
+    "handle": {
+      "height": 900
+    }
+  },
+  "ignored": [],
+  "rejected": []
+}

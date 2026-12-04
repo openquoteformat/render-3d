@@ -1,0 +1,24 @@
+{
+  "name": "@openquoteformat/render-3d",
+  "version": "0.1.0",
+  "description": "Procedural 3D previews of joinery and outdoor products, drawn from the visual object of an OpenQuote Format configured item.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./builders": "./src/builders/index.js",
+    "./patch": "./src/patch.js",
+    "./simulator": "./simulator/simulator.js",
+    "./plugin": "./src/plugin.js",
+    "./plugin/bundle": "./dist/oqf-3d-plugin.esm.js"
+  },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/",
+    "vendor": "sh scripts/vendor.sh",
+    "serve": "node scripts/serve.js",
+    "build:plugin": "sh scripts/build-plugin.sh"
+  },
+  "dependencies": { "three": "0.170.0" }
+}

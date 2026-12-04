@@ -1,0 +1,18 @@
+{
+  "id": "demo-gate-swing",
+  "product": "Demo double swing gate",
+  "visual": {
+    "type": "gate/swing",
+    "width": 3500,
+    "height": 1600,
+    "leaves": 2,
+    "topShape": "arched",
+    "infill": "bars",
+    "color": { "ral": "7016", "finish": "satin" },
+    "opening": "inward",
+    "open": 0,
+    "posts": true,
+    "motor": false
+  },
+  "components": []
+}

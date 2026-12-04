@@ -1,0 +1,206 @@
+{
+  "oqf": "0.1",
+  "tariff": {
+    "id": "demo_windows",
+    "version": "2026.1"
+  },
+  "market": "FR",
+  "product": "pvc_1",
+  "stage": "quote",
+  "quantity": 1,
+  "status": "ok",
+  "properties": [
+    {
+      "id": "width",
+      "visible": true,
+      "value": 900,
+      "origin": "input"
+    },
+    {
+      "id": "height",
+      "visible": true,
+      "value": 1300,
+      "origin": "input"
+    },
+    {
+      "id": "opening",
+      "visible": true,
+      "value": "tilt_turn",
+      "origin": "default",
+      "allowed": [
+        "tilt_turn",
+        "casement",
+        "fixed"
+      ]
+    },
+    {
+      "id": "hinge",
+      "visible": true,
+      "value": "right",
+      "origin": "input",
+      "allowed": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "interior",
+      "visible": true,
+      "value": "white",
+      "origin": "default",
+      "allowed": [
+        "white",
+        "anthracite"
+      ]
+    },
+    {
+      "id": "exterior",
+      "visible": true,
+      "value": "white",
+      "origin": "default",
+      "allowed": [
+        "white",
+        "anthracite"
+      ]
+    },
+    {
+      "id": "glazing_type",
+      "visible": true,
+      "value": "double",
+      "origin": "default",
+      "allowed": [
+        "double",
+        "triple",
+        "acoustic"
+      ]
+    },
+    {
+      "id": "glass",
+      "visible": true,
+      "value": "clear",
+      "origin": "default",
+      "allowed": [
+        "clear",
+        "frosted"
+      ]
+    },
+    {
+      "id": "handle_height",
+      "visible": true,
+      "value": 800,
+      "origin": "default"
+    }
+  ],
+  "components": [
+    {
+      "id": "shutter",
+      "instances": []
+    }
+  ],
+  "messages": [],
+  "lines": [
+    {
+      "id": "base",
+      "kind": "base",
+      "label": "PVC window, 1 sash",
+      "amount": "412.00",
+      "discountCode": "window",
+      "visibility": "customer"
+    },
+    {
+      "id": "eco_pmcb",
+      "kind": "eco",
+      "label": "Eco-contribution, building products",
+      "amount": "0.70",
+      "discountCode": "window",
+      "visibility": "customer",
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard"
+    }
+  ],
+  "unitTotal": "412.00",
+  "total": "412.00",
+  "eco": [
+    {
+      "scheme": "FR-REP-PMCB",
+      "taxCategory": "standard",
+      "unitAmount": "0.70",
+      "total": "0.70"
+    }
+  ],
+  "measures": [
+    {
+      "id": "weight",
+      "unit": "KGM",
+      "value": 38.98,
+      "total": 38.98
+    }
+  ],
+  "performances": [
+    {
+      "id": "uw",
+      "value": 1.3,
+      "unitText": "W/(m²·K)",
+      "standard": "EN ISO 10077-1"
+    },
+    {
+      "id": "sw",
+      "value": 0.62,
+      "standard": "EN 410"
+    },
+    {
+      "id": "acoustic",
+      "value": 30,
+      "unit": "2N",
+      "standard": "EN ISO 10140"
+    },
+    {
+      "id": "aev",
+      "value": "A*4 E*7B V*A2",
+      "standard": "EN 12207, EN 12208, EN 12210"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "ce",
+      "scheme": "CE",
+      "label": "CE marking",
+      "reference": "EN 14351-1"
+    },
+    {
+      "id": "nf",
+      "scheme": "NF",
+      "label": "NF joinery mark (fictitious)",
+      "level": "Th11 AC1"
+    }
+  ],
+  "orderCode": "W1-900x1300-tilt_turn",
+  "visual": {
+    "type": "window/casement",
+    "supplier": "demo",
+    "width": 900,
+    "height": 1300,
+    "leaves": [
+      {
+        "opening": "tilt-turn",
+        "hinge": "right"
+      }
+    ],
+    "interiorColor": {
+      "ral": "9016"
+    },
+    "exteriorColor": {
+      "ral": "9016",
+      "finish": "textured"
+    },
+    "glazing": {
+      "gloss": 0.6,
+      "frosted": false
+    },
+    "handle": {
+      "height": 800
+    }
+  },
+  "ignored": [],
+  "rejected": []
+}

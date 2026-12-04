@@ -1,0 +1,162 @@
+{
+  "oqf": "0.1",
+  "tariff": {
+    "id": "demo_shutters",
+    "version": "2026.1"
+  },
+  "product": "vr_alu37",
+  "stage": "quote",
+  "quantity": 1,
+  "status": "ok",
+  "properties": [
+    {
+      "id": "width",
+      "visible": true,
+      "value": 1600,
+      "origin": "input"
+    },
+    {
+      "id": "height",
+      "visible": true,
+      "value": 1500,
+      "origin": "default"
+    },
+    {
+      "id": "operation",
+      "visible": true,
+      "value": "strap",
+      "origin": "default",
+      "allowed": [
+        "strap",
+        "crank",
+        "wired",
+        "radio",
+        "solar"
+      ]
+    },
+    {
+      "id": "remote",
+      "visible": false,
+      "value": null,
+      "origin": "hidden",
+      "allowed": []
+    },
+    {
+      "id": "slat_color",
+      "visible": true,
+      "value": "grey",
+      "origin": "input",
+      "allowed": [
+        "white",
+        "grey",
+        "oak"
+      ]
+    },
+    {
+      "id": "insect_screen",
+      "visible": true,
+      "value": false,
+      "origin": "none"
+    },
+    {
+      "id": "cable_side",
+      "visible": false,
+      "value": null,
+      "origin": "hidden",
+      "allowed": []
+    },
+    {
+      "id": "reinforced_pallet",
+      "visible": true,
+      "value": false,
+      "origin": "none"
+    }
+  ],
+  "components": [],
+  "messages": [],
+  "lines": [
+    {
+      "id": "base",
+      "kind": "base",
+      "label": "Roller shutter, alu 37 slats",
+      "amount": "231.00",
+      "discountCode": "vr",
+      "visibility": "customer"
+    },
+    {
+      "id": "slat_color",
+      "kind": "option",
+      "label": "Curtain colour: Anthracite grey",
+      "amount": "18.48",
+      "discountCode": "color",
+      "visibility": "customer"
+    },
+    {
+      "id": "eco",
+      "kind": "eco",
+      "label": "Eco-contribution",
+      "amount": "2.10",
+      "discountCode": "eco",
+      "visibility": "customer",
+      "scheme": "FR-REP-PMCB"
+    }
+  ],
+  "unitTotal": "249.48",
+  "total": "249.48",
+  "eco": [
+    {
+      "scheme": "FR-REP-PMCB",
+      "unitAmount": "2.10",
+      "total": "2.10"
+    }
+  ],
+  "performances": [
+    {
+      "id": "wind_class",
+      "value": "3",
+      "standard": "EN 13659"
+    },
+    {
+      "id": "thermal_delta_r",
+      "value": 0.19,
+      "unitText": "m²·K/W",
+      "standard": "EN 13125"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "ce",
+      "scheme": "CE",
+      "label": "CE marking",
+      "reference": "EN 13659"
+    },
+    {
+      "id": "qualicoat",
+      "scheme": "QUALICOAT",
+      "label": "Qualicoat powder coating",
+      "level": "Class 1"
+    }
+  ],
+  "orderCode": "VR37-1600x1500-SA",
+  "visual": {
+    "width": 1600,
+    "height": 1500,
+    "open": 0,
+    "box": {
+      "kind": "renovation",
+      "color": {
+        "hex": "#f1f0ea"
+      }
+    },
+    "slatColor": {
+      "hex": "#8b8c8d",
+      "finish": "matt"
+    },
+    "guideColor": {
+      "hex": "#f1f0ea"
+    },
+    "type": "roller-shutter/renovation"
+  },
+  "ignored": [],
+  "rejected": []
+}

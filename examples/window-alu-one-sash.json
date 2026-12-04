@@ -1,0 +1,16 @@
+{
+  "id": "demo-window-alu-1",
+  "product": "Demo aluminium window, one sash",
+  "visual": {
+    "type": "window/casement",
+    "material": "alu",
+    "width": 900,
+    "height": 1300,
+    "leaves": [{ "opening": "casement", "hinge": "right" }],
+    "interiorColor": { "ral": "9016" },
+    "exteriorColor": { "ral": "7016", "finish": "textured" },
+    "glazing": { "gloss": 0.8 },
+    "handle": { "height": 650 }
+  },
+  "components": []
+}

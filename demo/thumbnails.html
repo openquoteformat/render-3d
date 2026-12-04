@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>render-3d thumbnails</title>
+<style>
+  body { margin:0; font:13px/1.4 system-ui, sans-serif; color:#1f2933; background:#f4f5f6; }
+  header { padding:14px 18px; }
+  h1 { font-size:15px; margin:0 0 4px; }
+  #stats { color:#6b7680; }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; padding:0 18px 18px; }
+  figure { margin:0; background:#fff; border:1px solid #dfe2e5; border-radius:6px; overflow:hidden; }
+  figure img { display:block; width:100%; aspect-ratio:4/3; background:linear-gradient(#eef1f3,#e3e7ea); }
+  figcaption { padding:6px 10px; display:flex; justify-content:space-between; }
+  figcaption span:last-child { color:#6b7680; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Thumbnails from default configured items (plugin: <code>OQF3D.thumbnail</code>)</h1>
+  <div id="stats">rendering...</div>
+</header>
+<div id="grid"></div>
+<script src="../dist/oqf-3d-plugin.js"></script>
+<script>
+(async () => {
+  const names = ['window-two-leaf-tilt-turn', 'window-pvc-two-sash', 'window-alu-one-sash', 'window-with-roller-shutter', 'pergola-4-posts-led', 'pergola-2-posts', 'entrance-door-left', 'gate-swing-arched', 'gate-sliding-slats'];
+  const items = await Promise.all(names.map((n) => fetch(`../examples/${n}.json`).then((r) => r.json())));
+  // A few variants of the gate, to show the family's options.
+  const g = (visual, label) => ({ label, visual: { type: 'gate/swing', width: 3000, height: 1500, ...visual } });
+  const extra = [
+    g({ leaves: 1, infill: 'solid', color: { ral: '8014' } }, 'gate-single-solid'),
+    g({ leaves: 2, split: 'unequal', infill: 'semi-open', topShape: 'arched', color: { ral: '6005' } }, 'gate-double-semi-open'),
+    g({ leaves: 2, infill: 'mesh', open: 0.6, motor: true }, 'gate-open-mesh'),
+    { label: 'roller-shutter-reveal', visual: { type: 'roller-shutter/renovation', width: 1400, height: 1300, open: 0.4, slatColor: { ral: '7035' }, guideColor: { ral: '7016' }, box: { color: { ral: '7016' } } } },
+    { label: 'roller-shutter-facade', visual: { type: 'roller-shutter/external', width: 1400, height: 1300, open: 0.4, slatColor: { ral: '9016' }, guideColor: { ral: '8014' }, box: { color: { ral: '8014' } } } },
+    { label: 'zip-screen', visual: { type: 'screen/zip', width: 2400, height: 2200, open: 0.3, mounting: 'facade', fabricColor: { ral: '7022' }, guideColor: { ral: '9007' }, box: { color: { ral: '9007' } } } },
+    { label: 'roller-blind', visual: { type: 'blind/roller', width: 1000, height: 1300, open: 0.3, sill: 900 } },
+  ];
+  const all = [...items.map((it, i) => ({ label: names[i], visual: it.visual, item: it })), ...extra.map((e) => ({ label: e.label, item: { visual: e.visual, components: [] } }))];
+  const grid = document.getElementById('grid');
+  const times = [];
+  // Warm-up (shader compilation) is excluded from the timings by rendering the first item twice.
+  await OQF3D.thumbnail(all[0].item, { width: 400, height: 300 });
+  for (const e of all) {
+    const fig = document.createElement('figure');
+    const img = new Image();
+    const cap = document.createElement('figcaption');
+    const t = document.createElement('span');
+    cap.append(Object.assign(document.createElement('span'), { textContent: e.label }), t);
+    fig.append(img, cap);
+    grid.append(fig);
+    const t0 = performance.now();
+    img.src = await OQF3D.thumbnail(e.item, { width: 400, height: 300 });
+    const ms = performance.now() - t0;
+    times.push({ label: e.label, ms });
+    t.textContent = `${ms.toFixed(0)} ms`;
+  }
+  window.thumbTimes = times;
+  document.getElementById('stats').textContent = `${times.length} thumbnails, 400x300, transparent background: ` + times.map((x) => `${x.label} ${x.ms.toFixed(0)} ms`).join(', ');
+  document.body.dataset.done = '1';
+})().catch((e) => { document.getElementById('stats').textContent = 'Error: ' + e.message; console.error(e); });
+</script>
+</body>
+</html>

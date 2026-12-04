@@ -1,0 +1,19 @@
+{
+  "id": "demo-window-pvc-2",
+  "product": "Demo PVC window, two sashes",
+  "visual": {
+    "type": "window/tilt-turn",
+    "material": "pvc",
+    "width": 1400,
+    "height": 1350,
+    "leaves": [
+      { "opening": "tilt-turn", "hinge": "left" },
+      { "opening": "tilt-turn", "hinge": "right" }
+    ],
+    "interiorColor": { "ral": "9016" },
+    "exteriorColor": { "ral": "9016" },
+    "glazing": { "gloss": 0.8 },
+    "handle": { "height": 700 }
+  },
+  "components": []
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>render-3d viewer plugin</title>
+<style>
+  html, body { margin:0; height:100%; font:13px/1.4 system-ui, sans-serif; color:#1f2933; background:#f4f5f6; }
+  main { display:grid; grid-template-columns:260px 1fr; height:100%; }
+  aside { background:#fff; border-right:1px solid #dfe2e5; padding:12px 14px; overflow:auto; }
+  h1 { font-size:15px; margin:0 0 8px; }
+  button { font:inherit; border:1px solid #dfe2e5; background:#fff; padding:4px 10px; border-radius:4px; cursor:pointer; margin:2px 2px 2px 0; }
+  .card { display:flex; gap:8px; align-items:center; padding:4px; border:1px solid #dfe2e5; border-radius:6px; margin:6px 0; cursor:pointer; }
+  .card.on { border-color:#2f6f8f; background:#eef5f8; }
+  .card img { width:84px; height:63px; background:#eef1f3; border-radius:4px; }
+  #panel { position:relative; min-width:0; }
+  #msg { color:#b00020; min-height:1.4em; }
+</style>
+</head>
+<body>
+<main>
+  <aside>
+    <h1>Host page</h1>
+    <p>A product list with thumbnails (<code>plugin.thumbnail</code>) and a 3D panel (<code>plugin.mount</code>) that follows the selection and the buttons (<code>handle.update</code>).</p>
+    <div id="cards"></div>
+    <div>
+      <button id="wider">Wider</button><button id="narrower">Narrower</button><button id="open">Open / close</button><button id="color">Next colour</button><button id="view">Interior / exterior</button>
+    </div>
+    <div id="msg"></div>
+  </aside>
+  <div id="panel"></div>
+</main>
+<script src="../dist/oqf-3d-plugin.js"></script>
+<script>
+(async () => {
+  const names = ['window-two-leaf-tilt-turn', 'window-with-roller-shutter', 'pergola-2-posts', 'entrance-door-left', 'gate-swing-arched', 'gate-sliding-slats'];
+  const items = await Promise.all(names.map((n) => fetch(`../examples/${n}.json`).then((r) => r.json())));
+  const panel = document.getElementById('panel');
+  const cards = document.getElementById('cards');
+  const msg = document.getElementById('msg');
+  let handle = null, current = null, interior = false;
+  const RALS = ['7016', '9016', '8014', '6005', '3004', '5003'];
+  const show = (i) => {
+    current = structuredClone(items[i]);
+    document.querySelectorAll('.card').forEach((c, k) => c.classList.toggle('on', k === i));
+    handle?.dispose();
+    handle = OQF3D.mount(panel, current, { onError: (e) => { msg.textContent = e.message; } });
+    window.handle = handle;
+  };
+  items.forEach((it, i) => {
+    const c = document.createElement('div');
+    c.className = 'card';
+    const img = new Image();
+    c.append(img, Object.assign(document.createElement('span'), { textContent: names[i] }));
+    c.onclick = () => show(i);
+    cards.append(c);
+    OQF3D.thumbnail(it, { width: 168, height: 126 }).then((u) => { img.src = u; });
+  });
+  const v = () => current.visual;
+  const go = (fn) => { try { msg.textContent = ''; fn(); handle.update(current); } catch (e) { msg.textContent = e.message; } };
+  document.getElementById('wider').onclick = () => go(() => { v().width = Math.min(v().width + 300, 6000); });
+  document.getElementById('narrower').onclick = () => go(() => { v().width = Math.max(v().width - 300, 800); });
+  document.getElementById('open').onclick = () => go(() => {
+    if (v().leaves) v().leaves.forEach((l) => { l.open = l.open ? 0 : 0.7; });
+    else if (v().type.startsWith('pergola')) v().bladeAngle = v().bladeAngle ? 0 : 70;
+    else v().open = v().open ? 0 : 0.7;
+  });
+  document.getElementById('color').onclick = () => go(() => {
+    const key = v().type.startsWith('gate') ? 'color' : v().type.startsWith('pergola') ? 'structureColor' : 'exteriorColor';
+    const cur = RALS.indexOf(v()[key]?.ral ?? '');
+    v()[key] = { ...(v()[key] || {}), ral: RALS[(cur + 1) % RALS.length] };
+  });
+  document.getElementById('view').onclick = () => { interior = !interior; handle.setView(interior ? 'interior' : 'exterior'); };
+  show(Number(new URLSearchParams(location.search).get('i') || 0));
+})();
+</script>
+</body>
+</html>

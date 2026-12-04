@@ -1,0 +1,66 @@
+{
+  "id": "demo-window-2",
+  "product": "Demo window with roller shutter",
+  "visual": {
+    "type": "window/casement",
+    "width": 1200,
+    "height": 1350,
+    "leaves": [
+      {
+        "opening": "casement",
+        "hinge": "left"
+      },
+      {
+        "opening": "fixed",
+        "hinge": "left"
+      }
+    ],
+    "interiorColor": {
+      "ral": "9010"
+    },
+    "exteriorColor": {
+      "ral": "9016"
+    },
+    "glazing": {
+      "gloss": 0.6
+    },
+    "handle": {
+      "height": 700
+    },
+    "muntins": {
+      "rows": 2,
+      "cols": 1
+    },
+    "material": "pvc"
+  },
+  "components": [
+    {
+      "id": "shutter",
+      "instances": [
+        {
+          "visual": {
+            "type": "roller-shutter/renovation",
+            "mount": "top",
+            "box": {
+              "kind": "renovation",
+              "shape": "round",
+              "color": {
+                "ral": "7016"
+              }
+            },
+            "slatColor": {
+              "ral": "7040"
+            },
+            "guideColor": {
+              "ral": "7016"
+            },
+            "open": 0.5,
+            "mounting": "reveal",
+            "operation": "strap",
+            "operationSide": "right"
+          }
+        }
+      ]
+    }
+  ]
+}
