@@ -1,0 +1,181 @@
+{
+ "aw_basic": {
+  "type": "awning/folding-arm",
+  "supplier": "demo",
+  "width": 3000,
+  "projection": 2500,
+  "height": 2500,
+  "housing": {
+   "kind": "open",
+   "color": {
+    "ral": "9016"
+   }
+  },
+  "frameColor": {
+   "ral": "9016"
+  },
+  "fabricColor": {
+   "hex": "#E8DFC8"
+  },
+  "fabricPattern": "plain",
+  "open": 1
+ },
+ "aw_comfort": {
+  "type": "awning/cassette",
+  "supplier": "demo",
+  "width": 5000,
+  "projection": 3000,
+  "height": 2500,
+  "housing": {
+   "kind": "cassette",
+   "color": {
+    "hex": "#F1F0EA"
+   }
+  },
+  "frameColor": {
+   "hex": "#F1F0EA"
+  },
+  "fabricColor": {
+   "hex": "#E8DFC8"
+  },
+  "fabricPattern": "plain",
+  "valance": {
+   "kind": "fixed",
+   "shape": "straight",
+   "height": 200
+  },
+  "slope": 15,
+  "open": 1
+ },
+ "gd_basic": {
+  "type": "garage-door/sectional",
+  "supplier": "demo",
+  "width": 2500,
+  "height": 2125,
+  "panelDesign": "ribbed",
+  "panelFinish": "smooth",
+  "exteriorColor": {
+   "ral": "9016"
+  },
+  "interiorColor": {
+   "ral": "9016"
+  },
+  "wicket": false
+ },
+ "gd_comfort": {
+  "type": "garage-door/sectional",
+  "supplier": "demo",
+  "width": 2500,
+  "height": 2125,
+  "panelDesign": "ribbed",
+  "panelFinish": "woodgrain",
+  "exteriorColor": {
+   "hex": "#F1F0EA"
+  },
+  "interiorColor": {
+   "ral": "9016"
+  },
+  "windows": {
+   "count": 0,
+   "row": 1,
+   "shape": "rectangular"
+  },
+  "wicket": false
+ },
+ "is_basic": {
+  "type": "insect-screen/fixed",
+  "supplier": "demo",
+  "width": 800,
+  "height": 1200,
+  "frameColor": {
+   "hex": "#F1F0EA"
+  },
+  "meshKind": "standard",
+  "open": 0
+ },
+ "is_comfort": {
+  "type": "insect-screen/pleated",
+  "supplier": "demo",
+  "width": 1000,
+  "height": 2200,
+  "frameColor": {
+   "hex": "#F1F0EA"
+  },
+  "meshKind": "standard",
+  "hinge": "left",
+  "open": 0
+ },
+ "sw_basic": {
+  "type": "swing-shutter/hinged",
+  "supplier": "demo",
+  "width": 1200,
+  "height": 1400,
+  "leaves": 2,
+  "panelStyle": "boarded",
+  "bar": "z",
+  "topShape": "straight",
+  "color": {
+   "ral": "9016"
+  },
+  "open": 0
+ },
+ "sw_comfort": {
+  "type": "swing-shutter/hinged",
+  "supplier": "demo",
+  "width": 1600,
+  "height": 1400,
+  "leaves": 2,
+  "fold": 1,
+  "panelStyle": "boarded",
+  "bar": "z",
+  "topShape": "straight",
+  "color": {
+   "hex": "#F1F0EA"
+  },
+  "open": 0
+ },
+ "vb_basic": {
+  "type": "venetian-blind/external",
+  "supplier": "demo",
+  "width": 1500,
+  "height": 1800,
+  "slatProfile": "c-shaped",
+  "slatWidth": 80,
+  "slatColor": {
+   "ral": "9016"
+  },
+  "guideColor": {
+   "ral": "9016"
+  },
+  "headrail": {
+   "cover": "fascia",
+   "color": {
+    "ral": "9016"
+   }
+  },
+  "tilt": 45,
+  "open": 0
+ },
+ "vb_comfort": {
+  "type": "venetian-blind/external",
+  "supplier": "demo",
+  "width": 2000,
+  "height": 2200,
+  "slatProfile": "c-shaped",
+  "slatWidth": 80,
+  "slatColor": {
+   "hex": "#F1F0EA"
+  },
+  "guideColor": {
+   "hex": "#F1F0EA"
+  },
+  "headrail": {
+   "cover": "fascia",
+   "color": {
+    "hex": "#F1F0EA"
+   }
+  },
+  "tilt": 45,
+  "open": 0
+ }
+}

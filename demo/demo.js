@@ -230,5 +230,6 @@ if (params.has('hide')) { // ?hide=a,b hides meshes whose name starts with one o
   const pre = params.get('hide').split(',');
   viewer.scene.traverse((o) => { if (o.isMesh && pre.some((p) => o.name.startsWith(p))) o.visible = false; });
 }
+if (params.has('bare')) viewer.fit(); // the canvas has just been resized: frame the product again
 viewer.renderNow();
 document.title = 'render-3d demo (ready)';

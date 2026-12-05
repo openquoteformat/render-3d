@@ -11,7 +11,9 @@
 //   { kind:'extrusion', name, section:[[u,v]...], from, axis, inward, up?, length, mitre:[a0,a1], split?, material,
 //     material2?, size, position }   a 2D section swept along a member with mitred ends (see extrude.js);
 //                                    `size` / `position` are the bounds (centre) of the member, vertices are absolute in the parent frame
-//   { kind:'cylinder', name, radius, radiusEnd?, height, axis:'x'|'y'|'z', segments?, position, material, part }
+//   { kind:'cylinder', name, radius, radiusEnd?, height, axis:'x'|'y'|'z' | [dx,dy,dz] (unit vector, see tube()), segments?, position, material, part }
+//   { kind:'torus', name, radius, tube, axis:'x'|'y'|'z', segments?, flat?, position, material, part }   ring (tyre, rim) lying
+//                                    in the plane perpendicular to `axis`; `radius` = ring radius, `tube` = tube radius
 //   { kind:'sphere', name, radii:[rx,ry,rz], position, material, part }
 //   { kind:'slab', name, outer:[x0,y0,x1,y1], hole:[x0,y0,x1,y1], z0, z1, material, material2?, size, position }
 //                                    a wall with its opening as one watertight mesh; `material2` is for the faces towards the hole
@@ -84,6 +86,25 @@ export function cylinder(name, { radius, radiusEnd, height, axis = 'y', segments
   const size = [2 * r, 2 * r, 2 * r];
   size[{ x: 0, y: 1, z: 2 }[axis]] = height;
   return { kind: 'cylinder', name, radius, ...(radiusEnd !== undefined ? { radiusEnd } : {}), height, axis, segments, size, position, material, ...(part ? { part } : {}) };
+}
+
+/** Torus (tyre, rim): ring of radius `radius` and tube radius `tube` around `axis`, centred on `position`. */
+export function torus(name, { radius, tube, axis = 'z', segments = 48, flat = 1 }, position, material, part) {
+  const o = radius + tube;
+  const size = [2 * o, 2 * o, 2 * o];
+  size[{ x: 0, y: 1, z: 2 }[axis]] = 2 * tube * flat; // `flat` squeezes the tube along the ring axis (a narrow rim)
+  return { kind: 'torus', name, radius, tube, axis, segments, flat, size, position, material, ...(part ? { part } : {}) };
+}
+
+/** Round bar (frame tube, spoke, rail) from point `a` to point `b`: a cylinder whose `axis` is the direction vector. Bounds are those of the two end caps. */
+export function tube(name, a, b, radius, material, part, segments = 12) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const len = Math.hypot(...d);
+  const size = d.map((v) => Math.abs(v) + 2 * radius);
+  return {
+    kind: 'cylinder', name, radius, height: len, axis: d.map((v) => v / (len || 1)), segments, size,
+    position: a.map((v, i) => (v + b[i]) / 2), material, ...(part ? { part } : {}),
+  };
 }
 
 /** Ellipsoid with the given semi-axes, centred on `position`. */

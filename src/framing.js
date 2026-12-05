@@ -9,6 +9,7 @@ export const VIEWS = {
   'three-quarter': { azimuth: 0.6, elevation: 0.3 },
   front: { azimuth: 0, elevation: 0.05 },
   interior: { azimuth: Math.PI - 0.6, elevation: 0.3 },
+  'rear-three-quarter': { azimuth: -0.6, elevation: 0.3 }, // from behind, on the same side as the three-quarter view (a vehicle heading +x)
 };
 VIEWS['3/4'] = VIEWS['three-quarter'];
 

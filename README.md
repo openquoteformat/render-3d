@@ -1,6 +1,6 @@
 # OpenQuote Format render-3d
 
-`@openquoteformat/render-3d` draws simple, good-looking **procedural 3D models** of joinery and outdoor products (windows, roller shutters, pergolas, entrance doors, gates) from the `visual` object of an **OpenQuote Format (OQF)** configured item. A configurator shows a believable preview that updates live when the customer changes an option.
+`@openquoteformat/render-3d` draws simple, good-looking **procedural 3D models** of joinery and outdoor products (windows, roller shutters, pergolas, entrance doors, gates, furniture, bicycles, cars, garage doors, swing shutters, venetian blinds, awnings, insect screens) from the `visual` object of an **OpenQuote Format (OQF)** configured item. A configurator shows a believable preview that updates live when the customer changes an option.
 
 It is not photo-realistic and not manufacturing geometry: it is a generic, **100 % procedural** model per product family (any dimension works, no artist models): frames and sashes are extrusions of a profile section with mitred corners (PVC, aluminium or wood section, chosen from `visual.material`), with a glazing bead, a double-glazing unit with a visible spacer, hinges, handles, a weather drip and a sill. A handful of normalised fields drive it (see [VISUAL-FIELDS.md](VISUAL-FIELDS.md)).
 
@@ -59,6 +59,14 @@ The builders return plain objects (groups, boxes, extrusions with their section 
 | `screen`, `blind` | zip screen (facade / reveal / under a pergola beam, fabric openness) and interior roller blind (reveal / sash), on the same rolling builder |
 | `pergola` | 2 posts (wall-mounted) or 4, size, structure and blade colours, blade angle 0 to 90, LED none / perimeter / blades with colour |
 | `gate` | `gate/swing` (1 or 2 leaves, equal or unequal, hinge side, inward / outward) and `gate/sliding` (slides left or right); infill bars / slats / solid / mesh / semi-open, straight or arched top, posts, motor, open state, colour; a pedestrian gate as a component |
+| `furniture` | `furniture/kitchen-base` (doors, drawers, sink, worktop), `furniture/vanity` (basin, mirror, taps), `furniture/desk-bench` (2, 4 or 6 seats, screens, sit-stand), `furniture/wardrobe` (bays, sliding or hinged doors) |
+| `bicycle` | `bicycle/city` (frame size, wheels, mudguards, panniers, dynamo, tyres) |
+| `car` | `car/sedan` (a generic four-door saloon: trim, body paint gloss / metallic / matt, sunroof or panoramic roof, bi-tone roof, 16 to 19 inch wheels in four styles, halogen or LED lights, tinted windows, roof bars, towbar, mirrors, chrome trim) |
+| `garage-door` | `garage-door/sectional` (panel design and finish, glazing, wicket, open) |
+| `swing-shutter` | `swing-shutter/hinged` (1 to 4 leaves, boarded / louvred / mixed, bars, arched top, open) |
+| `venetian-blind` | `venetian-blind/external` (slat profile, head rail, tilt, raised) |
+| `awning` | `awning/folding-arm`, `awning/cassette` (housing, striped or plain fabric, valance, slope, open) |
+| `insect-screen` | `insect-screen/fixed`, `insect-screen/pleated`, `insect-screen/roller` (mesh kinds, hinge, open) |
 | `door` | hinge side, inward/outward swing and open state, panel styles `plain`, `grooves`, `glazed-strip`, `glazed-half`, material, glazing, interior/exterior colours, handle (`bar` or `lever`), lock rosette, 3 or 4 visible hinges, drip |
 
 ## Viewer plugin
@@ -84,7 +92,7 @@ const png = await p.thumbnail(item, { width: 400, height: 300 })   // PNG data U
 | `mount(element, item, opts)` | `opts`: `view` (`exterior`), `background`, `context` (house wall / terrace / gate ground, default true), `shadows` (true), `tween` (ms, 250; 0 disables), `onError(err)` (errors during an animation; default `console.error`). Throws a `VisualError` (naming the field) when the item cannot be drawn. |
 | `handle.update(nextItem)` | A complete configured item, not a patch: the plugin diffs it with what is on screen (JSON Patch) and rebuilds only the products that changed. If the two items differ only by numbers (width, height, `open`, blade angle...) the change is **animated** over `tween` ms; anything else (a colour, a type, a new component) is applied at once. A new `update` during an animation continues from the current picture. An invalid item throws a `VisualError` and the previous picture stays. |
 | `handle.setView(v)`, `getItem()`, `snapshot()`, `viewer` | Exterior / interior camera; the item currently shown; a PNG of the frame; the underlying viewer (`fit`, `setCamera`, `setDimensions`). `exportGLTF` is not in the bundle (it rejects). |
-| `thumbnail(item, opts)` | `opts`: `width` / `height` (256), `background` (default transparent; any CSS colour), `view` (`three-quarter` default, `front`, `interior`), `timings` (object filled with ms per phase, for diagnostics). One shared offscreen renderer and no shadow map: build, render once, read, dispose. Calls are queued. Framing is computed from the bounding box (`src/framing.js`, tested): same 3/4 direction for every family, nothing cropped; free-standing products get a soft ground shadow. `disposeThumbnails()` releases the renderer. |
+| `thumbnail(item, opts)` | `opts`: `width` / `height` (256), `background` (default transparent; any CSS colour), `view` (`three-quarter` default, `front`, `interior`, `rear-three-quarter`: from behind, for vehicles), `timings` (object filled with ms per phase, for diagnostics). One shared offscreen renderer and no shadow map: build, render once, read, dispose. Calls are queued. Framing is computed from the bounding box (`src/framing.js`, tested): same 3/4 direction for every family, nothing cropped; free-standing products get a soft ground shadow. `disposeThumbnails()` releases the renderer. |
 | `registerFamily`, `families` | Add a family at run time; the list of the registered ones. |
 
 How a viewer plugs it in:
@@ -163,7 +171,7 @@ One file `src/families/<name>.js` that ends with `registerFamily('<name>', { nor
 ## Tests
 
 ```bash
-node --test test/        # 120 tests: gate family, camera framing and tween, plugin contract, extrusion geometry, joinery builders, registry, patch/diff, colours, validation, examples, simulator item model and demo producer
+node --test test/        # 174 tests: car family, gate family, camera framing and tween, plugin contract, extrusion geometry, joinery builders, registry, patch/diff, colours, validation, examples, simulator item model and demo producer
 ```
 
 ## Limits and next steps

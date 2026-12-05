@@ -15,7 +15,7 @@ test('supports() is true for the five families, false for the rest, and never th
   for (const n of ['window-two-leaf-tilt-turn', 'pergola-2-posts', 'entrance-door-left', 'gate-swing-arched', 'gate-sliding-slats']) assert.ok(p.supports(ex(n)), n);
   assert.ok(p.supports({ visual: { type: 'roller-shutter/external', width: 1000, height: 1000 } }));
   assert.ok(p.supports({ type: 'gate/sliding' }), 'a bare visual is accepted');
-  assert.equal(p.supports({ visual: { type: 'awning/x' } }), false);
+  assert.equal(p.supports({ visual: { type: 'sofa/x' } }), false);
   for (const bad of [null, undefined, 42, {}, { visual: {} }, { visual: { type: 7 } }]) assert.equal(supports(bad), false);
 });
 

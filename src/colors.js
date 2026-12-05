@@ -23,7 +23,7 @@ export const RAL = {
   9016: '#f1f0ea', 9017: '#1e1e1e',
 };
 
-export const FINISHES = ['matt', 'satin', 'gloss', 'textured', 'wood'];
+export const FINISHES = ['matt', 'satin', 'gloss', 'textured', 'wood', 'metallic'];
 export const NEUTRAL_GREY = '#808080';
 
 /** Error thrown for invalid input (unknown type, bad colour, bad number...). */

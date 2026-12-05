@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { extrude, slab } from './extrude.js';
+import { TEXTURES, renderTexture } from './textures.js';
 
 const K = 0.001; // millimetres -> metres
 
@@ -38,22 +39,38 @@ function weaveTexture(cell, w, h) {
   return t;
 }
 
-/** Grey wood grain (multiplied with the base colour). */
-function woodTexture() {
-  return canvasTexture('wood', 256, (g, s) => {
-    g.fillStyle = '#e4e4e4';
-    g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 90; i++) {
-      const y = Math.random() * s;
-      const v = 150 + Math.floor(Math.random() * 90);
-      g.strokeStyle = `rgba(${v},${v},${v},0.5)`;
-      g.lineWidth = 0.5 + Math.random() * 2.2;
-      g.beginPath();
-      g.moveTo(0, y);
-      g.bezierCurveTo(s * 0.3, y + (Math.random() - 0.5) * 8, s * 0.6, y + (Math.random() - 0.5) * 8, s, y);
-      g.stroke();
-    }
-  });
+/** Texture from the procedural library (src/textures.js): a tiling grey DataTexture, same in the browser and in Node. */
+function procTexture(name, srgb) {
+  const key = `proc:${name}:${srgb}`;
+  if (texCache.has(key)) return texCache.get(key);
+  const { size, data } = renderTexture(name);
+  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.anisotropy = 4;
+  t.needsUpdate = true;
+  texCache.set(key, t);
+  return t;
+}
+
+/** Applies the procedural texture `name` to material parameters (colour map and / or bump map, per its spec). `repeat` [u, v] tiles it on the mesh UVs. */
+function applyTexture(params, name, repeat, offset) {
+  const spec = TEXTURES[name];
+  if (!spec) return;
+  const tex = (srgb) => {
+    const t = procTexture(name, srgb);
+    if (!repeat && !offset) return t;
+    const c = t.clone();
+    c.repeat.set(repeat?.[0] ?? 1, repeat?.[1] ?? 1);
+    if (offset) c.offset.set(offset[0], offset[1]);
+    c.needsUpdate = true;
+    return c;
+  };
+  if (spec.map) params.map = tex(true);
+  if (spec.bump) { params.bumpMap = tex(false); params.bumpScale = spec.bump; }
 }
 
 /** Fine noise used as bump map for the "textured" finish. */
@@ -104,16 +121,25 @@ export function createMaterial(def) {
     return new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 3, roughness: 0.4 });
   }
   const params = { color: def.color, roughness: 0.55, metalness: 0 };
+  const texName = def.tex ?? (def.finish === 'wood' ? 'wood' : def.finish === 'metallic' ? 'flake' : null);
   switch (def.finish) {
     case 'matt': params.roughness = 0.9; break;
     case 'gloss': params.roughness = 0.2; break;
     case 'textured': params.roughness = 0.8; params.bumpMap = noiseTexture(); params.bumpScale = 0.6; break;
-    case 'wood': params.roughness = 0.7; params.map = woodTexture(); break;
+    case 'wood': params.roughness = 0.62; break;
+    case 'metallic': params.roughness = 0.38; params.metalness = 0.4; params.envMapIntensity = 1.3; break; // metallic paint under a clear coat (see below)
     default: params.roughness = 0.5; // satin
   }
+  if (texName) applyTexture(params, texName, def.repeat, def.offset);
   if (def.weave) params.map = weaveTexture(def.weave.cell, def.weave.w, def.weave.h);
   if (def.opacity !== undefined && !def.role) { params.transparent = true; params.opacity = def.opacity; params.depthWrite = false; params.side = THREE.DoubleSide; } // see-through fabric
   if (def.metal) { params.metalness = 0.85; params.roughness = 0.32; params.envMapIntensity = 1.6; }
+  if (def.rough !== undefined) params.roughness = def.rough;
+  if (def.metalness !== undefined) params.metalness = def.metalness;
+  if (def.envIntensity !== undefined) params.envMapIntensity = def.envIntensity;
+  // Lacquer / glaze: a clear coat over the colour (lacquered fronts, ceramic, painted frames).
+  const coat = def.clearcoat ?? (def.finish === 'metallic' ? 0.85 : 0);
+  if (coat) return new THREE.MeshPhysicalMaterial({ ...params, clearcoat: coat, clearcoatRoughness: 0.06 });
   return new THREE.MeshStandardMaterial(params);
 }
 
@@ -161,6 +187,33 @@ function shadowTexture(size, rect, hole) {
   return t;
 }
 
+/** Name -> [0,1) offset, so that two panels of the same material do not show the same patch of grain. */
+function nameHash(name) {
+  let h = 2166136261;
+  for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 997) / 997;
+}
+
+/**
+ * Rewrites the UVs of a BoxGeometry in millimetres so that a procedural texture keeps its real-world scale on every face
+ * (a 20 mm edge shows a sliver of the grain, a door shows several tiles). Grained textures run along the longer side of
+ * each face; the offset depends on the node name.
+ */
+function scaleBoxUV(geo, size, spec, name, tile = spec.tile) {
+  const uv = geo.attributes.uv;
+  const ext = [[size[2], size[1]], [size[2], size[1]], [size[0], size[2]], [size[0], size[2]], [size[0], size[1]], [size[0], size[1]]]; // +x -x +y -y +z -z: [u extent, v extent]
+  const ox = nameHash(name), oy = nameHash(name + '#');
+  for (let f = 0; f < 6; f++) {
+    const [a, b] = ext[f];
+    const turn = spec.grain && b > a;
+    for (let i = 0; i < 4; i++) {
+      const u = uv.getX(f * 4 + i), v = uv.getY(f * 4 + i);
+      uv.setXY(f * 4 + i, (turn ? v * b : u * a) / tile + ox, (turn ? u * a : v * b) / tile + oy);
+    }
+  }
+  uv.needsUpdate = true;
+}
+
 const BOX_FACES = ['+x', '-x', '+y', '-y', '+z', '-z']; // BoxGeometry group order
 
 /** Builds a THREE.Group for a description. Meshes carry userData.mat (material key) and userData.mats (all keys, for multi-material meshes). */
@@ -204,6 +257,16 @@ export function buildObject(desc) {
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(m.normals, 3));
       geo.setIndex(m.indices);
       for (const gr of m.groups) geo.addGroup(gr.start, gr.count, gr.material);
+      // Metallic paint flakes need UVs (extrusions have none): project along the dominant axis of the normal, in real-world scale.
+      if (desc.materials[n.material]?.finish === 'metallic') {
+        const tile = TEXTURES.flake.tile, uv = [];
+        for (let i = 0; i < m.positions.length; i += 3) {
+          const [x, y, z] = [m.positions[i], m.positions[i + 1], m.positions[i + 2]];
+          const [a, b, c] = [Math.abs(m.normals[i]), Math.abs(m.normals[i + 1]), Math.abs(m.normals[i + 2])];
+          uv.push(...(a >= b && a >= c ? [z / tile, y / tile] : b >= c ? [x / tile, z / tile] : [x / tile, y / tile]));
+        }
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      }
       const keys = m.groups.some((gr) => gr.material === 1) ? [n.material, n.material2 ?? n.material] : [n.material];
       return finish(new THREE.Mesh(geo, undefined), n, keys);
     }
@@ -214,7 +277,9 @@ export function buildObject(desc) {
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(m.normals, 3));
       // Planar UVs from the face position, so the textured wall finish has no stretching on the large front.
       const uv = [];
-      for (let i = 0; i < m.positions.length; i += 3) uv.push(m.positions[i] / 1000 * 2, m.positions[i + 1] / 1000 * 2);
+      const sdef = desc.materials[n.material];
+      const tile = sdef?.tileMM ?? TEXTURES[sdef?.tex ?? (sdef?.finish === 'wood' ? 'wood' : '')]?.tile ?? 500; // procedural textures keep their real-world size
+      for (let i = 0; i < m.positions.length; i += 3) uv.push(m.positions[i] / tile, m.positions[i + 1] / tile);
       geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       geo.setIndex(m.indices);
       for (const gr of m.groups) geo.addGroup(gr.start, gr.count, gr.material);
@@ -224,7 +289,17 @@ export function buildObject(desc) {
       const geo = new THREE.CylinderGeometry((n.radiusEnd ?? n.radius) * K, n.radius * K, n.height * K, n.segments ?? 32, 1);
       const mesh = finish(new THREE.Mesh(geo, undefined), n, [n.material]);
       pos(mesh, n.position);
-      mesh.rotation.set(...AXIS_ROT[n.axis]);
+      if (Array.isArray(n.axis)) mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...n.axis)); // a bar between two points
+      else mesh.rotation.set(...AXIS_ROT[n.axis]);
+      return mesh;
+    }
+    if (n.kind === 'torus') {
+      const geo = new THREE.TorusGeometry(n.radius * K, n.tube * K, 16, n.segments ?? 48);
+      const mesh = finish(new THREE.Mesh(geo, undefined), n, [n.material]);
+      pos(mesh, n.position);
+      if (n.flat && n.flat !== 1) mesh.scale.z = n.flat;
+      if (n.axis === 'x') mesh.rotation.y = Math.PI / 2; // TorusGeometry lies in the xy plane (axis z)
+      if (n.axis === 'y') mesh.rotation.x = Math.PI / 2;
       return mesh;
     }
     if (n.kind === 'sphere') {
@@ -250,6 +325,9 @@ export function buildObject(desc) {
       return mesh;
     }
     const geo = new THREE.BoxGeometry(n.size[0] * K, n.size[1] * K, n.size[2] * K);
+    const bdef = desc.materials[n.material];
+    const btex = TEXTURES[bdef?.tex ?? (bdef?.finish === 'wood' ? 'wood' : '')];
+    if (btex && !bdef.repeat && !bdef.offset) scaleBoxUV(geo, n.size, btex, n.name, bdef.tileMM ?? btex.tile);
     const keys = n.faces ? BOX_FACES.map((f) => n.faces[f] ?? n.material) : [n.material];
     const mesh = finish(new THREE.Mesh(geo, undefined), n, keys);
     pos(mesh, n.position);
