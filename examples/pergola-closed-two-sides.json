@@ -1,0 +1,28 @@
+{
+  "id": "demo-pergola-closed-two-sides",
+  "product": "Demo pergola closed on two sides",
+  "visual": {
+    "type": "pergola/bioclimatic",
+    "fidelity": "similar",
+    "environment": { "support": "terrace" },
+    "width": 4200,
+    "depth": 3200,
+    "height": 2600,
+    "posts": 4,
+    "bladeAngle": 35,
+    "sides": {
+      "L1": { "face": "left" },
+      "L2": { "face": "right" },
+      "W1": { "face": "front" },
+      "W2": { "face": "back", "items": [
+        { "type": "sliding-wall", "panels": 4, "open": 0.35, "stack": "right", "frameColor": { "ral": "7016" } }
+      ] }
+    }
+  },
+  "components": [
+    { "id": "store_l1", "instances": [{ "visual": {
+      "type": "screen/zip", "width": 3200, "height": 2600, "mounting": "beam", "open": 0.3, "openness": 5,
+      "fabricColor": { "hex": "#8a9096", "finish": "textured" }, "placement": { "side": "L1", "anchor": "center" }
+    } }] }
+  ]
+}

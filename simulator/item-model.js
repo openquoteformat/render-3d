@@ -7,6 +7,7 @@ import { diffVisual, applyPatch } from '../src/patch.js';
 export function visualProjection(item) {
   const out = {};
   if (item?.visual !== undefined) out.visual = item.visual;
+  if (item?.media !== undefined) out.media = item.media; // the image that stands for an item this renderer cannot draw
   if (Array.isArray(item?.components)) {
     out.components = item.components.map((c) => ({ id: c.id, instances: (c.instances ?? []).map(visualProjection) }));
   }

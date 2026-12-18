@@ -1,0 +1,13 @@
+{
+  "id": "demo-shutter-reveal",
+  "product": "Demo roller shutter, reveal fit",
+  "visual": {
+    "type": "roller-shutter/standard",
+    "fidelity": "realistic",
+    "environment": { "support": "wall", "mounting": "reveal", "reveals": { "left": 400, "right": 400 }, "lintel": 700, "depth": 280, "wallFinish": { "hex": "#b5523b" } },
+    "opening": { "width": 1250, "height": 1450 },
+    "ordered": { "width": 1200, "height": 1400 },
+    "open": 0.3
+  },
+  "components": []
+}

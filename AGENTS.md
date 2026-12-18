@@ -9,16 +9,18 @@ A small browser library that draws procedural 3D models of joinery and outdoor p
 ## Repository map
 
 - `src/registry.js`: the **family registry** (`registerFamily`, `getFamily`, `familyOf`). The core knows no family by name.
-- `src/families/`: one file per family (`window.js`, `roller-shutter.js`, `screen.js`, `blind.js`, `pergola.js`, `door.js`, `gate.js`; `rolling-fields.js` holds the validation shared by the rolling families): its normaliser and its `registerFamily(...)` call; `index.js` imports them all.
+- `src/families/`: one file per family (`window.js`, `roller-shutter.js`, `screen.js`, `blind.js`, `pergola.js`, `sliding-wall.js`, `door.js`, `gate.js`; `rolling-fields.js` holds the validation shared by the rolling families): its normaliser and its `registerFamily(...)` call; `index.js` imports them all.
+- `src/common.js`: PURE. The common members of `visual` (OQF 12.1.1: `fidelity`, `environment`, `placement`, `opening` / `ordered` / `overall`, `sides`, `media`): `normalizeCommon` (run by `normalizeVisual` on every family; the result is the non-enumerable `.common` of the normalised visual), `withCommonGeometry`, `contextOptionsOf`, `anchorPoint` (3 x 3 grid), `resolveFace`, `pickMedia`. `src/dimensions.js` (named dimension lines), `src/notice.js` (fidelity, non-contractual mention, fallback image) and `src/closures.js` (zip screens and sliding / fixed walls on the four faces of a pergola: `planClosures`, `faceSpan`) are pure too. The `accessory` family (`families/accessory.js`, `builders/accessory.js`) is placed by `placement`.
 - `src/normalize.js`: shared field helpers (`num`, `oneOf`, `glazingOf`, defaults); throws `VisualError` naming the field.
 - `src/colors.js`: RAL table, `resolveColor`, finishes, `VisualError`, warnings hook.
 - `src/scene.js`: scene-graph description helpers (`box`, `group`, `ring`, `bicolorBar`, `extrusion`, `cylinder`, `sphere`, `decal`, `slabNode`...), `findAll`, `findWithWorld`, `boundsOf`. Units are millimetres; x right (exterior view), y up, z outwards. New primitive kinds need a case in `three-map.js` and a `size` / `position` (bounds) in the description.
 - `src/extrude.js`: PURE mesh geometry of an `extrusion` (section swept along a member, mitred ends, smooth/sharp normals, two material groups split at a depth), of a `slab` (wall with an opening) and helpers (`roundedPolygon`, `triangulate`, `meshVolume`). Tested under node.
 - `src/profiles.js`: cross-sections per material family (`pvc` / `alu` / `wood`, joinery sizes) and `frameRing` (four mitred members, `mitreAngle`). `src/hardware.js`: handles, hinges, weather drip from primitives.
-- `src/builders/`: `window.js`, `rolling.js` (SHARED builder of the rolling products: box, guides, curtain, bottom bar, operation; `layoutOf` gives every coordinate and the `fit` the wall must provide), `shutter.js`, `screen.js`, `blind.js` (thin wrappers), `pergola.js`, `door.js`, `gate.js` (pure: visual to description), `context.js` (wall, terrace), `index.js` (`buildVisual`, `buildScene`, component placement through `mount`).
+- `src/builders/`: `window.js`, `rolling.js` (SHARED builder of the rolling products: box, guides, curtain, bottom bar, operation; `layoutOf` gives every coordinate and the `fit` the wall must provide), `shutter.js`, `screen.js`, `blind.js` (thin wrappers), `pergola.js`, `sliding-wall.js`, `door.js`, `gate.js` (pure: visual to description), `context.js` (wall, terrace), `index.js` (`buildVisual`, `buildScene`, component placement through `mount`).
 - `src/patch.js`: `applyPatch` (RFC 6902, component paths by id), `diffVisual`. Dependency-free.
 - `src/three-map.js`, `src/viewer.js`, `src/thumbnail.js`: the only files that import three.js and use the DOM; `src/index.js` is the public entry.
 - `src/plugin.js`: the **viewer plugin** entry (`create3DPlugin()`: `supports`, `mount`, `thumbnail`, see README "Viewer plugin"); PURE helpers behind it: `src/framing.js` (camera framing of a bounding box, named views) and `src/tween.js` (numeric interpolation between two items). `scripts/build-plugin.sh` bundles it into `dist/` (committed; rebuild after any `src/` change).
+- `src/ar.js` (AR anchor of a family, `.usdz` checker, `rel=ar` probe) and `src/views.js` (named camera poses): PURE. The viewer adds `flyTo`, `goToView`, `goToAngle`, `setAutoRotate`, `setLighting` (day / dusk) and `exportUSDZ` (clones the products into USDZ-safe meshes: standard materials only, one material per mesh). `simulator/animation.js` (PURE) finds what can move in an item and where it is at time t; `mountSimulator` plays it by sending the difference to the viewer (`play`).
 - `simulator/`: the mini simulator (see "Simulator" below and in README). `item-model.js` (pure), `panels.js`, `simulator.js` (`mountSimulator`), page `index.html` + `main.js`, and the OPTIONAL demo producer `demo-configurator.js` + `tariff-source.js`, `controls.js`, `session.js` (the only files that use the reader). `items/`: bundled configured items (regenerate with `node scripts/make-sim-items.mjs`).
 - `demo/`: static demo (`index.html`, `demo.js`), `thumbnails.html` and `plugin.html` (host pages using `dist/`); `examples/`: fictitious OQF-like results; `vendor/three/`: the three.js files the demo needs; `scripts/`: `serve.js` (static server), `shot.sh` (headless screenshot), `vendor.sh` (refresh `vendor/` from `node_modules`).
 - `test/`: `node --test` suites. `docs/screenshots/`: images used by the README.
@@ -26,11 +28,11 @@ A small browser library that draws procedural 3D models of joinery and outdoor p
 ## Commands
 
 ```bash
-node --test test/                 # 120 tests expected to pass
-node scripts/serve.js             # demo on http://127.0.0.1:8123/demo/index.html
+node --test test/                 # all tests expected to pass (see the count in the output)
+node scripts/serve.js             # demo on http://127.0.0.1:8123/demo/index.html ; simulator (also serves ../tools/reader and ../spec/examples, read only): /simulator/index.html ; common members (environment, dimension on focus, accessories, fallback): /demo/common.html
 SIZE=1400,1000 sh scripts/shot.sh "example=pergola-2-posts&bare=1" out.png    # needs the server; uses installed Chrome (window >= 1200 x 800)
 sh scripts/build-plugin.sh        # dist/oqf-3d-plugin.js (IIFE, window.OQF3D) + .esm.js; needs esbuild (see the script)
-sh scripts/vendor.sh              # after changing the three version (npm install first)
+sh scripts/vendor.sh              # after changing the three version (npm install first); it also copies USDZExporter and fflate (used by the .usdz export)
 ```
 
 ## Contract of the simulator

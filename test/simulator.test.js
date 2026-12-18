@@ -127,6 +127,20 @@ test('session: change -> evaluate -> reader diffVisual; components get their own
   assert.equal(s.result.components[0].instances.length, 0);
 });
 
+test('session: the options are passed to the reader (restrictions of the dealer conditions, Part 1 section 13.3)', { skip: !haveReader }, async () => {
+  const { Session, tariff } = await producer();
+  const supplier = tariff.document.supplier.id;
+  const conditions = { oqf: '0.1', supplier, codes: {}, restrictions: [{ id: 'no-frosted', target: { property: 'glass', value: 'frosted' }, mode: 'block', message: 'Not offered.' }] };
+  const s = new Session(tariff, 'pvc_2', { conditions });
+  s.evaluate();
+  const glass = s.result.properties.find((p) => p.id === 'glass');
+  assert.equal(glass.allowed.includes('frosted'), false);
+  assert.equal(glass.restrictions[0].text, 'Not offered.');
+  s.setValue([], 'glass', 'frosted'); // forcing it: refused with the message `restricted`
+  assert.equal(s.result.status, 'blocked');
+  assert.ok(s.result.messages.some((m) => m.code === 'restricted' && m.on === 'glass'));
+});
+
 test('a configured item given by the simulator core drives the viewer patch: item diff == reader diff for the window example', { skip: !haveReader }, async () => {
   const { Session, tariff } = await producer();
   const s = new Session(tariff, 'pvc_2');

@@ -1,0 +1,24 @@
+{
+  "id": "demo-pergola-accessories",
+  "product": "Demo pergola on a terrace with accessories",
+  "visual": {
+    "type": "pergola/bioclimatic",
+    "fidelity": "similar",
+    "environment": { "support": "terrace" },
+    "ordered": { "width": 4200, "depth": 3200, "height": 2600 },
+    "overall": { "width": 4400, "depth": 3400, "height": 2650 },
+    "posts": 4,
+    "bladeAngle": 30,
+    "sides": {
+      "L1": { "face": "front", "items": [{ "type": "accessory/sensor", "placement": { "anchor": "top-right" } }] },
+      "W1": { "face": "left", "items": [] },
+      "W2": { "face": "right", "items": [] }
+    }
+  },
+  "components": [
+    { "id": "motor", "instances": [{ "visual": { "type": "accessory/motor", "placement": { "anchor": "top", "side": "W2" },
+      "media": [{ "path": "media/beacon.gltf", "role": "model", "fallback": "media/lamp.svg", "label": "Motor (model)" }] } }] },
+    { "id": "light", "instances": [{ "visual": { "type": "accessory/light", "size": { "width": 160, "height": 160, "depth": 120 }, "placement": { "anchor": "bottom-left", "side": "W1" },
+      "media": [{ "path": "media/missing.gltf", "role": "model", "fallback": "media/lamp.svg", "label": "Lamp (no model: picture)" }] } }] }
+  ]
+}

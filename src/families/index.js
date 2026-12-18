@@ -14,3 +14,5 @@ import './venetian-blind.js';
 import './awning.js';
 import './insect-screen.js';
 import './car.js';
+import './accessory.js';
+import './sliding-wall.js';

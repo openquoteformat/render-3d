@@ -14,22 +14,27 @@ const WALL_T = 200;
  * @param root     normalised root visual
  * @param bounds   {min:[x,y,z], max:[x,y,z]} union of all products, in scene coordinates
  * @param frontZ   z of the wall front plane
- * @param options  `wallColor` (hex, e.g. plaster or brick tone) and, for 'terrace', `walls`: any of 'back' | 'left' | 'right'
+ * @param options  `wallColor` (hex, e.g. plaster or brick tone) and, for 'terrace', `deckColor` (hex of the slab) and `walls`: any of 'back' | 'left' | 'right'
  *                 (default: the back wall for a wall-mounted pergola, none otherwise). For a wall: `wallThickness` (default 200),
  *                 `topExtra` (mm added to the height of the opening, e.g. for a box inside it), `appui` (a stone sill slab
  *                 under the opening) and `wallMargin` (mm of wall beyond the product, default 1400), `roof: false` (no roof edge) and `window` ({ z, w, h }: a placeholder fixed window of
  *                 w x h, its group at z, set back in the opening)
+ *                 From an OQF `environment` (see common.js): `opening` ({ width, height }: the hole in the wall, centred on the
+ *                 product, from the sill, never smaller than the product), `reveals` ({ left, right }: wall beside the opening,
+ *                 replaces `wallMargin`), `lintel` (wall above the opening) and `support` ('wall' and 'window-opening' draw no roof edge).
  */
 export function buildContext(kind, family, root, bounds, frontZ, options = {}) {
   const mats = new MaterialSet();
   mats.add('wall', { hex: options.wallColor ?? '#d8d5ce', finish: 'textured' });
-  mats.add('deck', { hex: '#acb0b2', finish: 'textured' });
+  mats.add('deck', { hex: options.deckColor ?? '#acb0b2', finish: 'textured' });
   mats.add('void', { hex: '#2d3238', finish: 'matt' });
   mats.add('reveal', { hex: shade(options.wallColor ?? '#d8d5ce', 0.78), finish: 'textured' }); // reveal faces: darker, like occluded plaster
   mats.add('ao', { hex: '#000000', finish: 'matt' }, { role: 'shadow', opacity: 0.34 });
   mats.add('contact', { hex: '#000000', finish: 'matt' }, { role: 'shadow', opacity: 0.3 });
   const children = [];
   const meta = { family };
+
+  if (GROUND_KINDS.includes(kind)) return buildGroundContext(kind, family, bounds, options, mats);
 
   if (kind === 'terrace') {
     const W = root.width, D = root.depth, H = root.height;
@@ -50,14 +55,15 @@ export function buildContext(kind, family, root, bounds, frontZ, options = {}) {
   }
 
   // Opening rectangle in scene coordinates.
-  const ox0 = -root.width / 2;
-  const ox1 = root.width / 2;
+  const holeW = Math.max(options.opening?.width ?? 0, root.width), holeH = Math.max(options.opening?.height ?? 0, root.height);
+  const ox0 = -holeW / 2;
+  const ox1 = holeW / 2;
   const oy0 = root.sill ?? 0;
-  const oy1 = oy0 + root.height + (options.topExtra ?? 0);
+  const oy1 = oy0 + holeH + (options.topExtra ?? 0);
   const margin = options.wallMargin ?? 1400;
-  const wx0 = Math.min(bounds.min[0], ox0) - margin;
-  const wx1 = Math.max(bounds.max[0], ox1) + margin;
-  const wy1 = Math.max(bounds.max[1], oy1) + 450;
+  const wx0 = Math.min(bounds.min[0], ox0) - (options.reveals?.left ?? margin);
+  const wx1 = Math.max(bounds.max[0], ox1) + (options.reveals?.right ?? margin);
+  const wy1 = Math.max(bounds.max[1], oy1) + (options.lintel ?? 450);
   const wallT = options.wallThickness ?? WALL_T;
   const z0 = frontZ - wallT;
   // The wall is one slab with a hole (no seams); its reveal faces use the darker 'reveal' material.
@@ -88,7 +94,7 @@ export function buildContext(kind, family, root, bounds, frontZ, options = {}) {
     // Nothing behind a stand-alone shutter: show a dark backing so it reads as a covered opening.
     children.push(boxFromCorners('void', ox0, oy0, z0, ox1, oy1, z0 + 20, 'void', 'void'));
   }
-  if (options.roof === false) { // no roof edge (thumbnails)
+  if (options.roof === false || options.support === 'wall' || options.support === 'window-opening') { // no roof edge (thumbnails)
     meta.opening = { x0: ox0, x1: ox1, y0: oy0, y1: oy1 };
     return { type: 'context', materials: mats.map, root: group('context', [0, 0, 0], children), meta };
   }
@@ -98,4 +104,32 @@ export function buildContext(kind, family, root, bounds, frontZ, options = {}) {
   children.push(boxFromCorners('roof.eave', wx0 - 300, wy1 + 160, z0, wx1 + 300, wy1 + 230, frontZ + 350, 'roof', 'roof'));
   meta.opening = { x0: ox0, x1: ox1, y0: oy0, y1: oy1 };
   return { type: 'context', materials: mats.map, root: group('context', [0, 0, 0], children), meta };
+}
+
+/** The supports that are not a wall: a flat slab under the product (`deck` is the terrace of a product that has no depth). */
+export const GROUND_KINDS = ['ground', 'road', 'roof', 'deck'];
+
+const GROUND_LOOK = {
+  ground: { hex: '#9aa38f', finish: 'textured' }, // lawn / earth tone
+  road: { hex: '#4a4d51', finish: 'textured' }, // asphalt
+  roof: { hex: '#8a6f63', finish: 'textured' }, // tiles
+  deck: { hex: '#acb0b2', finish: 'textured' }, // terrace slabs
+};
+
+/**
+ * Simple repli for a support that is not a wall: one flat slab under the product, wide enough for it, with a few marks
+ * (a kerb and a dashed line for a road, a parapet for a roof). It never changes the product: it is only the picture around it.
+ */
+function buildGroundContext(kind, family, bounds, options, mats) {
+  mats.add('ground', GROUND_LOOK[kind]);
+  mats.add('mark', { hex: '#e8e6dc', finish: 'matt' });
+  mats.add('parapet', { hex: options.wallColor ?? '#d8d5ce', finish: 'textured' });
+  const x0 = bounds.min[0] - 1500, x1 = bounds.max[0] + 1500, z0 = bounds.min[2] - 1500, z1 = bounds.max[2] + 1500;
+  const children = [boxFromCorners('ground', x0, -30, z0, x1, 0, z1, 'ground', 'ground')];
+  if (kind === 'road') {
+    children.push(boxFromCorners('kerb', x0, 0, z0, x1, 120, z0 + 150, 'mark', 'kerb')); // pavement edge on the far side
+    for (let x = x0 + 300; x + 600 < x1; x += 1200) children.push(boxFromCorners(`mark${x}`, x, 0, (z0 + z1) / 2 - 50, x + 600, 2, (z0 + z1) / 2 + 50, 'mark', 'mark'));
+  }
+  if (kind === 'roof') children.push(boxFromCorners('parapet', x0, 0, z0, x1, 350, z0 + 150, 'parapet', 'parapet')); // low wall at the back edge
+  return { type: 'context', materials: mats.map, root: group('context', [0, 0, 0], children), meta: { family, support: kind } };
 }

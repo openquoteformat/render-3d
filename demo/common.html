@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>render-3d: common members demo</title>
+<style>
+  :root { --bg:#f4f5f6; --panel:#fff; --line:#dfe2e5; --ink:#1f2933; --muted:#6b7680; --accent:#2f6f8f; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font:13px/1.4 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { display:grid; grid-template-columns: 1fr 340px; height:100%; }
+  #view { position:relative; min-width:0; }
+  aside { background:var(--panel); border-left:1px solid var(--line); overflow:auto; padding:12px 14px; }
+  h1 { font-size:15px; margin:0 0 8px; }
+  fieldset { border:0; border-top:1px solid var(--line); margin:10px 0 0; padding:8px 0 0; }
+  legend { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:0 6px 0 0; }
+  label { display:grid; grid-template-columns: 120px 1fr; align-items:center; gap:6px; margin:4px 0; }
+  input, select { font:inherit; padding:3px 6px; border:1px solid var(--line); border-radius:4px; width:100%; }
+  input:focus { outline:2px solid var(--accent); }
+  .muted { color:var(--muted); } #status { font-family:ui-monospace,monospace; font-size:12px; white-space:pre-wrap; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; } aside { border-left:0; border-top:1px solid var(--line); } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<main>
+  <div id="view"></div>
+  <aside>
+    <h1>Common members of <code>visual</code></h1>
+    <p class="muted">Environment, dimension layers, placement, fidelity and fallback (OQF 0.1, 12.1.1). Click in a field below: its dimension line appears in the 3D view.</p>
+    <label>Example <select id="example"></select></label>
+    <label>Language of the mention <select id="locale"><option value="en">English</option><option value="fr">Français</option></select></label>
+    <fieldset><legend>Dimensions (mm), line shown on focus</legend><div id="fields"></div></fieldset>
+    <fieldset><legend>State</legend><div id="status"></div></fieldset>
+  </aside>
+</main>
+<script type="module" src="./common.js"></script>
+</body>
+</html>

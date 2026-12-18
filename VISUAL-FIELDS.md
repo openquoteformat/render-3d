@@ -20,10 +20,56 @@ A family is one file `src/families/<name>.js` (normaliser + `registerFamily`) pl
 
 | Field | Type | Notes |
 |---|---|---|
-| `type` | string | Hierarchical path. The first segment selects the registered family: `window`, `roller-shutter`, `screen`, `blind`, `pergola`, `door`, `gate`, `furniture`, `bicycle`, `car`, `garage-door`, `swing-shutter`, `venetian-blind`, `awning`, `insect-screen` (built in; a host may register more). The rest is a free sub-type (`window/casement`, `roller-shutter/renovation`, `pergola/bioclimatic`, `door/entrance`, `gate/swing`, `furniture/kitchen-base`, `bicycle/city`, `car/sedan`, `awning/cassette`). Unknown first segment: error. |
+| `type` | string | Hierarchical path. The first segment selects the registered family: `window`, `roller-shutter`, `screen`, `blind`, `pergola`, `door`, `gate`, `furniture`, `bicycle`, `car`, `garage-door`, `swing-shutter`, `venetian-blind`, `awning`, `insect-screen`, `accessory`, `sliding-wall` (built in; a host may register more). The rest is a free sub-type (`window/casement`, `roller-shutter/renovation`, `pergola/bioclimatic`, `door/entrance`, `gate/swing`, `furniture/kitchen-base`, `bicycle/city`, `car/sedan`, `awning/cassette`). Unknown first segment: error. |
 | `supplier`, `model` | string | Optional, informational. |
 | `sill` | number | Height of the product bottom above the ground (window, roller-shutter: default 900; door: 0). |
 | `mount` | string | Only on a component, see below. |
+
+### Common members (OQF 0.1, sections 12.1 and 12.1.1)
+
+All optional, valid on **every** family. They complete the profile members; where a profile already has the name (`width`, `height`, `mounting`, a door's `opening`), **the profile member prevails** and the common one is only a fallback. An invalid optional member is dropped with a warning (the rest is drawn); an invalid `fidelity` is dropped the same way (a validator refuses it, the renderer stays tolerant).
+
+| Field | Type | Notes |
+|---|---|---|
+| `fidelity` | `realistic` `similar` `example` | What the author guarantees (reserved member). Absent = nothing declared. Exposed as `viewer.fidelity` / `buildScene(...).common.fidelity`. An `example` carries the non-contractual mention, see "Fidelity and fallback" below. |
+| `environment` | object | What the product is set in, see below. |
+| `opening`, `ordered`, `overall` | `{ width, height, depth? }` mm | The three layers of dimensions. `ordered` gives `width` / `height` / `depth` when the visual has none of its own (the geometry uses it); `opening` sizes the hole in the wall of the context (never smaller than the product); `overall` and the others are only shown as dimension lines. `opening` is read only when it is an object (a door's `opening` is the text `inward` / `outward`; a gate's is a text too). Nothing is guessed from another layer. |
+| `placement` | `{ anchor?, side? }` | Read by `accessory` (below), the only family placed by it: `anchor` is one of the nine places `top-left` `top` `top-right` `left` `center` `right` `bottom-left` `bottom` `bottom-right`, seen from outside the face; `side` is the side named as in the entry. |
+| `sides` | `{ <name>: [items] }` or `{ <name>: { face?, items } }` | Sides named as the author names them (`L1`, `W2`...). Each item is a visual (for instance `{ "type": "accessory/light", "placement": { "anchor": "top" } }`) drawn on that side. `face` (`front` `back` `left` `right` `top` `bottom`, renderer convention) says which face of the product the name stands for; without it a name that is not itself a face word is drawn on the **front** (and `meta.sideKnown` is `false`). On a **pergola** the items that are zip screens or sliding / fixed walls (and the components with a `placement.side`) are drawn as closures between the posts of that face, see "Closures of a pergola". |
+| `media` | `[{ path, role?, fallback?, label? }]` | As in the format (section 2.4). Paths that start with `/` or contain `..` are ignored. |
+
+`environment` (all members optional, lengths in mm):
+
+| Member | Effect |
+|---|---|
+| `support` | `house` (wall with a roof edge; a pergola stands against its back wall), `wall` and `window-opening` (wall without roof edge), `terrace` (the deck of a pergola; a deck slab under other products), `ground`, `road`, `roof` (a flat slab with a few marks, for any family: simple repli). Any other word is ignored. Without it the family's own context is drawn. |
+| `reveals` | `{ left, right }`: wall beside the hole (replaces the 1400 mm default margin). |
+| `lintel` | Wall above the hole (default 450). |
+| `depth` | Thickness of the wall (default 200; a shutter box in the hole can ask for more, the larger wins). |
+| `mounting` | Fills the profile's `mounting` when the visual has none (`facade`, `reveal` for rolling products). |
+| `wallFinish` | Colour of the wall render (`{ ral }`, `{ hex }`, optional `finish`). |
+
+Precedence with the options of the viewer: the `context` option of `createViewer` / `setContext` (`wallColor`, `walls`, ...) **prevails** over the `environment`; `setContext(false)` draws no environment at all.
+
+`accessory` is a family (`accessory/motor`, `accessory/light`, `accessory/sensor`, `accessory/heater` (a radiant bar, 900 x 70 x 60 mm by default, with an element that glows in the evening lighting), `accessory/generic`) for small things put on a product. It is a component of the product (`mount` is not used: `placement` positions it) or an item of `sides`.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `size` | `{ width, height, depth }` mm | per kind (motor 90 x 90 x 160, light 80 x 80 x 70, sensor 60 x 60 x 45) | `depth` goes outwards from the face. `width` / `height` / `depth` at the top level are accepted too. |
+| `color` | colour | silver, metallic | |
+| `placement` | as above | `center`, `front` | The accessory is drawn with its back on the face, at the anchor; `offset: [x, y, z]` still applies on top. |
+| `media` | as above | none | `role: "model"`: a glTF file (`.gltf` / `.glb`, in metres) fitted in `size` and drawn instead of the generic shape; if it is missing or cannot be loaded, the `fallback` image (a plane at the anchor, marked non-contractual); if there is none, the generic shape stays. |
+
+#### Dimension lines
+
+`viewer.showDimension(name)` draws the line of one dimension (a line with ticks and a label) and `viewer.hideDimension()` removes it; a host calls them when a field takes and loses the focus. `name` is `<layer>.<axis>` (`opening.width`, `ordered.height`, `overall.depth`...), `<axis>` alone (the ordered one), or a bare layer (its width and height). The value is the one the visual gives; for `ordered` and `overall` the drawn size is the fallback; `opening` without a value gives nothing. `viewer.dimensionNames()` lists what the current item can show. The pure functions `dimensionLine` / `dimensionLines` are exported. The line follows the item while it is edited.
+
+#### Fidelity and fallback
+
+- `viewer.fidelity` is the declared value (or `null`); `viewer.notice` is `{ fidelity, nonContractual, reason, text }`.
+- The mention is shown (a small badge, unless the option `notice: false`) when the visual is an `example`, or when an image stands for the drawing: the whole item (family this renderer does not know, or a drawing that fails, with a `photo` or a model `fallback` in `item.media` or `visual.media`), or an accessory whose model is missing. `realistic`, `similar` and no declaration show nothing.
+- The text is the option `notice` (a string, or `{ en, fr, ... }`); the default is English `Not contractual`; with `locale: 'fr'` it is `Image non contractuelle`. Without an image to show, an unknown family still throws a `VisualError`.
+- `resolveMedia(path)` or `mediaBase` tell where the `media` paths point to (default: the path as it is).
 
 ## window
 
@@ -65,8 +111,38 @@ A roller shutter is **always drawn in a wall opening** (bay): the wall with its 
 | `width`, `depth`, `height` | mm | required | Footprint and height of the top of the structure. |
 | `posts` | `2` or `4` | 4 | 2 = wall-mounted on the back side (posts at the front). |
 | `structureColor`, `bladeColor` | colour | RAL 7016 | |
+| `roof` | `louvres` `fabric` `panel` | from the subtype | `louvres` (default; `bladeAngle` tilts them), `fabric` for `pergola/retractable` and `pergola/folding` (a stretched canvas with cross bars), `panel` for `pergola/fixed-roof` (a translucent panel with glazing bars). With `fabric` or `panel` there is no louvre (`meta.bladeCount` 0). |
 | `bladeAngle` | 0..90 | 0 | 0 = closed, 90 = vertical. |
-| `led` | `none` `perimeter` `blades` | `none` | `ledColor`: hex or colour, default warm white. |
+| `led` | `none` `perimeter` `blades` `all` | `none` | LED strips: round the inside of the beams (`perimeter`), under each louvre (`blades`) or both (`all`). `ledColor`: hex or colour, default warm white. By day the strips are dim; in the evening lighting (`setLighting('dusk')`) they glow, with a soft halo under the roof and a pool of light on the ground. |
+| `ledCycle` | boolean | `false` | The LEDs go slowly through all the hues (one turn in 24 s) instead of keeping `ledColor`: RGB light. |
+| `spots` | integer 0..200 | `0` | Recessed spots in the front beam; up to 12 are drawn, evenly spaced, each with a halo in the evening. They light the terrace like the strips (`meta.hasLed`). |
+| `midPosts` | integer 0..6 | `0` | Intermediate posts across the front face, evenly spaced between the corner posts. |
+| `roofColor` | colour | ivory (fabric roof), blue-grey glass (panel roof) | Colour of the `fabric` or `panel` roof sheet; a louvre roof takes `bladeColor`. |
+
+### Closures of a pergola (zip screens, sliding and fixed walls)
+
+A pergola has four faces: `front` (+z), `back`, `left`, `right`, as seen from the exterior. The sides are named by the author in `sides` (`L1`, `L2`, `W1`, `W2`...) and each says its `face` (`{ "L1": { "face": "left" } }`). A closure is a product of the family `screen` (a zip screen, `mounting: "beam"`) or `sliding-wall`, given either as a **component** whose `placement.side` is the name of the side, or as an **item** of that side's `items`. It is drawn between the two posts of the face, under the beam, turned to look outwards:
+
+- **Width**: the clear span between the posts (`width` minus 240 mm on the front and back, `depth` minus 240 mm on the left and right; on a wall-mounted pergola, 2 posts, a lateral face runs from the front post to the wall). A `width` that is larger (a tariff that gives the whole side) is shrunk to the span; a smaller one is kept, centred (`placement.anchor` `left` / `right` of the first closure puts the group at that end).
+- **Height**: at most `height` minus 190 mm (under the beam). A screen shorter than that hangs from the beam; a wall stands on the floor.
+- **Several closures on one face** (a zip screen with a door profile, two screens side by side, a screen next to a wall) are laid side by side from left to right as seen from outside, in the order given. A missing width takes an equal share of what the others leave; widths that together exceed the span shrink in proportion.
+- A name that is neither a face word nor given a `face` is drawn on the front, with `meta.placed.sideKnown` = `false`. Without `placement.side`, the legacy `mount` (`front` by default, `back`, `left`, `right`) picks the face.
+- `meta.placed` of the closure: `{ face, side, sideKnown, width, height, requestedWidth, requestedHeight, index, count }`.
+
+## sliding-wall
+
+A wall of simple glazed panels (aluminium frame, one pane) on a top rail and a floor rail. `sliding-wall` (also `sliding-wall/glass`): panels hang in two lanes and overlap by 60 mm; `sliding-wall/fixed`: panels edge to edge in one lane, never moving. As a closure of a pergola it takes the width and height of its face (see above); alone, `width` and `height` are required.
+
+| Field | Type | Default | Notes |
+|---|---|---|---|
+| `width`, `height` | mm | pergola: the clear size of the face | Width 300 to 8000, height 500 to 4500. |
+| `panels` | 1..8 | 2 (sliding), 1 (fixed) | Number of panels. |
+| `open` | 0..1 | 0 | Sliding only: 0 = closed, 1 = all the panels pushed to the stacking side (staggered). |
+| `stack` | `left` `right` | `right` | Where the panels pile up when opened, as seen from outside. |
+| `frameColor` | colour | RAL 7016 | Rails and panel frames (`structureColor` is read as well). |
+| `glazing` | as window | | Tint, `gloss`, `frosted` of the panes. |
+
+`meta`: `width`, `height`, `panels`, `panelWidth`, `panelHeight`, `fixed`, `open`, `stack`, `positions` (x of the centre of each panel).
 
 ## door
 
@@ -259,8 +335,8 @@ Zip screen (`screen/zip`; `screen/cable` is drawn the same way): the same box, g
 
 | Field | Type | Default | Notes |
 |---|---|---|---|
-| `width`, `height` | mm | parent's size | Opening (wall) or clear size under the beam. As a component of a pergola: the width between the posts (pergola width minus 240) and the height under the beam (pergola height minus 190). |
-| `mounting` | `facade` `reveal` `beam` | `facade`, `beam` in a pergola | `beam`: the box is under a beam, the zip channels at both ends; as a pergola component it hangs at the middle of the front beam (`mount: front`) or the back beam (`back`). Side screens (`left`, `right`) are not drawn yet. |
+| `width`, `height` | mm | parent's size | Opening (wall) or clear size under the beam. As a component of a pergola: the width between the posts of its face (the width or the depth of the pergola minus 240) and the height under the beam (pergola height minus 190); a larger size is shrunk to that. |
+| `mounting` | `facade` `reveal` `beam` | `facade`, `beam` in a pergola | `beam`: the box is under a beam, the zip channels at both ends; as a pergola component it hangs at the middle of the beam of its face: `placement.side` (or `mount`: `front`, `back`, `left`, `right`) says which, see "Closures of a pergola". |
 | `box` | as the roller shutter | `external`, `square`, derived size | Typical boxes are 85 to 150 mm (standard sizes 85, 100, 115, 130, 150, from the diameter of the rolled fabric on a 70 mm tube). `box.height`, `box.depth`, `box.size`, `box.shape`, `box.radius`, `box.chamfer`, `box.color` as for the roller shutter (`box.size` from 60 mm). `box.profile` (a full section) is reserved. |
 | `fabricColor` | colour | grey | The fabric. |
 | `openness` | 0..100 | 5 | Openness factor of the fabric in percent: a see-through look (the fabric is drawn translucent, never below 45 % opaque). |

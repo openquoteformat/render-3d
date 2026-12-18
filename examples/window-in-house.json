@@ -1,0 +1,21 @@
+{
+  "id": "demo-window-in-house",
+  "product": "Demo window set in a house wall",
+  "visual": {
+    "type": "window/casement",
+    "fidelity": "realistic",
+    "environment": {
+      "support": "house",
+      "reveals": { "left": 600, "right": 900 },
+      "lintel": 500,
+      "depth": 300,
+      "wallFinish": { "hex": "#d9c7a3" }
+    },
+    "opening": { "width": 1260, "height": 1360 },
+    "ordered": { "width": 1200, "height": 1300 },
+    "overall": { "width": 1260, "height": 1360 },
+    "material": "pvc",
+    "leaves": [{ "opening": "casement", "hinge": "left" }, { "opening": "fixed" }]
+  },
+  "components": []
+}

@@ -118,7 +118,11 @@ export function createMaterial(def) {
     return new THREE.MeshBasicMaterial({ map: t });
   }
   if (def.emissive) {
-    return new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 3, roughness: 0.4 });
+    const m = new THREE.MeshStandardMaterial({ color: def.color, emissive: def.color, emissiveIntensity: 3, roughness: 0.4 });
+    // `led`: a lit element of the product. The viewer dims it by day and lights it in the evening (and moves its colour when `cycle`).
+    if (def.led) { m.userData.led = true; m.userData.baseColor = m.color.clone(); m.emissiveIntensity = 0.2; }
+    if (def.cycle) m.userData.cycle = true;
+    return m;
   }
   const params = { color: def.color, roughness: 0.55, metalness: 0 };
   const texName = def.tex ?? (def.finish === 'wood' ? 'wood' : def.finish === 'metallic' ? 'flake' : null);
@@ -187,6 +191,19 @@ function shadowTexture(size, rect, hole) {
   return t;
 }
 
+/** Radial gradient (white at the centre, transparent at the border) of the halos. */
+function glowTexture() {
+  return canvasTexture('glow', 128, (g, sz) => {
+    const gr = g.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, sz / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.35, 'rgba(255,255,255,0.45)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.clearRect(0, 0, sz, sz);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, sz, sz);
+  });
+}
+
 /** Name -> [0,1) offset, so that two panels of the same material do not show the same patch of grain. */
 function nameHash(name) {
   let h = 2166136261;
@@ -247,7 +264,27 @@ export function buildObject(desc) {
     if (n.kind === 'light') {
       const l = new THREE.PointLight(n.color, n.intensity, n.distance * K, 1.5);
       pos(l, n.position);
+      if (n.led) { l.userData.led = true; l.userData.baseIntensity = n.intensity; l.userData.baseColor = l.color.clone(); l.intensity = 0; }
+      if (n.cycle) l.userData.cycle = true;
       return l;
+    }
+    if (n.kind === 'glow') {
+      // A soft additive halo (radial gradient): flat under / over the element, or turned to the camera. Invisible until the evening lighting.
+      const mat = { map: glowTexture(), color: n.color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false };
+      let o;
+      if (n.facing === 'camera') o = new THREE.Sprite(new THREE.SpriteMaterial(mat)), o.scale.set(n.size[0] * K, n.size[1] * K, 1);
+      else {
+        o = new THREE.Mesh(new THREE.PlaneGeometry(n.size[0] * K, n.size[1] * K), new THREE.MeshBasicMaterial({ ...mat, side: THREE.DoubleSide }));
+        o.rotation.x = n.facing === 'up' ? -Math.PI / 2 : Math.PI / 2;
+        o.renderOrder = 3;
+      }
+      o.name = n.name;
+      o.visible = false;
+      o.userData.part = 'glow';
+      o.userData.led = true; o.userData.glow = true; o.userData.baseOpacity = n.opacity; o.userData.baseColor = o.material.color.clone();
+      if (n.cycle) o.userData.cycle = true;
+      pos(o, n.position);
+      return o;
     }
     if (n.kind === 'extrusion') {
       // Vertices are absolute in the parent frame (see extrude.js): the mesh stays at the group origin.
@@ -354,7 +391,7 @@ export function applyMaterials(obj, defs) {
 export function disposeObject(obj) {
   obj.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
-    if (o.userData.decal) o.material.dispose();
+    if (o.userData.decal || o.userData.glow) o.material.dispose();
   });
   Object.values(obj.userData.materials ?? {}).forEach((m) => m.dispose());
 }

@@ -7,7 +7,10 @@
 // A Node is either
 //   { kind:'group', name, position:[x,y,z], rotation:[rx,ry,rz] (radians), children:[Node] }
 //   { kind:'box',   name, size:[w,h,d], position:[x,y,z], material:key, part? }
-//   { kind:'light', name, position, color:'#hex', intensity, distance }
+//   { kind:'light', name, position, color:'#hex', intensity, distance, led?, cycle? }   `led`: a light of the product that is switched on
+//                                    by the evening lighting (its intensity is `intensity` at dusk and 0 by day); `cycle`: its colour follows the colour cycle
+//   { kind:'glow', name, position, size:[w,h], color:'#hex', opacity, facing:'down'|'up'|'camera', cycle? }   soft additive halo of a lit element (LED strip,
+//                                    heater): a plane lying flat (`down` / `up`) or turned to the camera; it only shows in the evening lighting. Not part of the bounds
 //   { kind:'extrusion', name, section:[[u,v]...], from, axis, inward, up?, length, mitre:[a0,a1], split?, material,
 //     material2?, size, position }   a 2D section swept along a member with mitred ends (see extrude.js);
 //                                    `size` / `position` are the bounds (centre) of the member, vertices are absolute in the parent frame
@@ -33,8 +36,13 @@ export function group(name, position, children, rotation = [0, 0, 0]) {
   return { kind: 'group', name, position, rotation, children };
 }
 
-export function light(name, position, color, intensity = 1, distance = 3000) {
-  return { kind: 'light', name, position, color, intensity, distance, part: 'light' };
+export function light(name, position, color, intensity = 1, distance = 3000, flags = {}) {
+  return { kind: 'light', name, position, color, intensity, distance, part: 'light', ...(flags.led ? { led: true } : {}), ...(flags.cycle ? { cycle: true } : {}) };
+}
+
+/** Soft halo of a lit element (see the node kind `glow` above). `size` = [w, h] in the plane of the halo; its centre is `position`. */
+export function glow(name, position, size, color, opacity = 0.5, { facing = 'down', cycle = false } = {}) {
+  return { kind: 'glow', name, position, size, color, opacity, facing, ...(cycle ? { cycle: true } : {}), part: 'glow' };
 }
 
 /** Gives single faces of a box another material key: `faces` = { '+x': 'matKey', ... }. Returns the box. */
@@ -184,19 +192,40 @@ export function findAll(desc, pred) {
 export function boundsOf(desc) {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
-  const rec = (n, off) => {
-    if (n.size && n.position && n.kind !== 'group' && n.kind !== 'decal') {
-      for (let i = 0; i < 3; i++) {
-        min[i] = Math.min(min[i], off[i] + n.position[i] - n.size[i] / 2);
-        max[i] = Math.max(max[i], off[i] + n.position[i] + n.size[i] / 2);
+  // `f` maps a point of the frame of a node to the frame of the description (group translations AND rotations).
+  const rec = (n, f) => {
+    if (n.size && n.position && n.kind !== 'group' && n.kind !== 'decal' && n.kind !== 'glow') {
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+        const q = f([n.position[0] + sx * n.size[0] / 2, n.position[1] + sy * n.size[1] / 2, n.position[2] + sz * n.size[2] / 2]);
+        for (let i = 0; i < 3; i++) {
+          min[i] = Math.min(min[i], q[i]);
+          max[i] = Math.max(max[i], q[i]);
+        }
       }
     } else if (n.kind === 'group') {
-      const o = n.position.map((v, i) => v + off[i]);
-      n.children.forEach((c) => rec(c, o));
+      const g = (p) => {
+        const r = rotateEuler(p, n.rotation);
+        return f([r[0] + n.position[0], r[1] + n.position[1], r[2] + n.position[2]]);
+      };
+      n.children.forEach((c) => rec(c, g));
     }
   };
-  rec(desc.root, [0, 0, 0]);
+  rec(desc.root, (p) => p);
   return { min, max };
+}
+
+/** Rotates a point by Euler angles [rx, ry, rz] (three.js order XYZ: z first, then y, then x). A zero rotation returns the point itself. */
+function rotateEuler(p, rot) {
+  if (!rot || (!rot[0] && !rot[1] && !rot[2])) return p;
+  let [x, y, z] = p;
+  const [rx, ry, rz] = rot;
+  let c = Math.cos(rz), s = Math.sin(rz);
+  [x, y] = [x * c - y * s, x * s + y * c];
+  c = Math.cos(ry); s = Math.sin(ry);
+  [x, z] = [x * c + z * s, -x * s + z * c];
+  c = Math.cos(rx); s = Math.sin(rx);
+  [y, z] = [y * c - z * s, y * s + z * c];
+  return [x, y, z].map((v) => Math.round(v * 1e9) / 1e9); // quarter turns leave 1e-16 noise
 }
 
 /**

@@ -11,7 +11,8 @@
 //     fit?      (normalised) -> { recess, topExtra, wall }  what a COMPONENT needs from its parent window: the façade plane moves
 //                                `recess` in front of the window face, the opening grows by `topExtra`, the wall is `wall` thick
 //     faceZ?    number           z of the outer face of the product (a window): where `fit.recess` is counted from
-//     anchor?   (child, parent, parentFamily, mount) -> [x, y, z] | null   places the product on a given parent itself
+//     anchor?   (child, parent, parentFamily, mount, ctx) -> [x, y, z] | null   places the product on a given parent itself; `ctx.bounds` = bounds of
+//                                the parent's drawing in its own frame ({ min, max }, mm)
 //   })
 //
 // `name` is the first segment of `visual.type` ("window/casement" -> "window").

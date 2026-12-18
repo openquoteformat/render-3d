@@ -1,0 +1,7 @@
+{
+  "id": "demo-unknown-product",
+  "product": "A product this renderer cannot draw",
+  "media": [{ "path": "media/hovercraft.svg", "role": "photo", "label": "Hovercraft" }],
+  "visual": { "type": "hovercraft/standard", "fidelity": "example", "ordered": { "width": 4000, "height": 1800 } },
+  "components": []
+}

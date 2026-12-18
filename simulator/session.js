@@ -7,9 +7,13 @@
 import { evaluate, diffVisual } from '@openquoteformat/reader/browser';
 
 export class Session {
-  /** @param {import('@openquoteformat/reader/browser').Tariff} tariff @param {string} productId */
-  constructor(tariff, productId) {
+  /**
+   * @param {import('@openquoteformat/reader/browser').Tariff} tariff @param {string} productId
+   * @param {{ conditions?: object|object[], date?: string }} [options] passed to the reader's `evaluate`: the restrictions of the dealer conditions (Part 1 section 13.3)
+   */
+  constructor(tariff, productId, options = {}) {
     this.tariff = tariff;
+    this.options = options;
     this.productId = productId;
     this.input = { product: productId, values: {}, components: {} };
     this.result = null;
@@ -49,7 +53,7 @@ export class Session {
   /** Evaluates the current input. Returns { result, patch }. */
   evaluate() {
     const previous = this.result;
-    this.result = evaluate(this.tariff, structuredClone(this.input));
+    this.result = evaluate(this.tariff, structuredClone(this.input), this.options);
     this.patch = previous ? diffVisual(previous, this.result) : [];
     return { result: this.result, patch: this.patch };
   }

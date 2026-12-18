@@ -9,7 +9,7 @@
 import '../families/index.js'; // registers the built-in families
 import { familyOf, getFamily, isKnownType } from '../registry.js';
 import { VisualError, warn } from '../colors.js';
-import { boundsOf } from '../scene.js';
+import { boundsOf, group } from '../scene.js';
 import { buildWindow } from './window.js';
 import { buildRollerShutter } from './shutter.js';
 import { buildPergola } from './pergola.js';
@@ -17,9 +17,13 @@ import { buildDoor } from './door.js';
 import { buildGate } from './gate.js';
 import { buildScreen } from './screen.js';
 import { buildBlind } from './blind.js';
-import { buildContext } from './context.js';
+import { buildSlidingWall } from './sliding-wall.js';
+import { buildContext, GROUND_KINDS } from './context.js';
+import { planClosures } from '../closures.js';
+import { normalizeCommon, withCommonGeometry, contextOptionsOf, resolveFace } from '../common.js';
+import { NORMALIZED } from '../normalize.js';
 
-export { buildWindow, buildRollerShutter, buildPergola, buildDoor, buildGate, buildScreen, buildBlind, buildContext };
+export { buildWindow, buildRollerShutter, buildPergola, buildDoor, buildGate, buildScreen, buildBlind, buildSlidingWall, buildContext };
 
 /** z of the wall front plane of a family (from its registration). */
 const frontZ = (family) => getFamily(family)?.frontZ ?? 0;
@@ -67,10 +71,17 @@ const COLOUR_ERROR = /^(Invalid colour|Invalid hex colour|Unknown finish|Colour 
 export function normalizeVisual(visual, parent) {
   if (!visual || typeof visual !== 'object') throw new TypeError('visual must be an object');
   const { family } = familyOf(visual.type);
-  let v = visual;
+  let v = withCommonGeometry(visual); // `ordered` and `environment.mounting` feed the members the profile does not give
+  // The common members (OQF 12.1.1: fidelity, environment, placement, opening / ordered / overall, sides, media) are validated
+  // with the same tolerance; the result is kept on the normalised visual as a non-enumerable `common`.
+  const normalizeAll = (x) => {
+    const n = getFamily(family).normalize(x, parent);
+    if (!n.common) Object.defineProperty(n, 'common', { value: normalizeCommon(x), enumerable: false, writable: true });
+    return n;
+  };
   for (let attempt = 0; attempt < 32; attempt++) {
     try {
-      return getFamily(family).normalize(v, parent);
+      return normalizeAll(v);
     } catch (e) {
       // The message names the offending field: "window.muntins.rows must be ...", "gate.leaves[0].opening must be ..."
       const m = e instanceof VisualError && /^[\w-]+\.([\w.\[\]]+)\s/.exec(e.message);
@@ -83,7 +94,7 @@ export function normalizeVisual(visual, parent) {
           const trial = without(v, path);
           if (!trial) continue;
           let changed = false;
-          try { getFamily(family).normalize(trial, parent); changed = true; } catch (e2) { changed = e2.message !== e.message; }
+          try { normalizeAll(trial); changed = true; } catch (e2) { changed = e2.message !== e.message; }
           if (changed) { next = trial; name = path.join('.'); break; }
         }
       }
@@ -92,7 +103,7 @@ export function normalizeVisual(visual, parent) {
       v = next;
     }
   }
-  return getFamily(family).normalize(v, parent);
+  return normalizeAll(v);
 }
 
 /** Builds the description of a single (already normalisable) visual. */
@@ -113,7 +124,7 @@ export function toItem(x) {
  * Offset of a component relative to its parent, from the component's `mount`.
  * Parent dimensions come from the normalised parent visual.
  */
-export function mountOffset(childVisual, child, parent, parentFamily, wallZ) {
+export function mountOffset(childVisual, child, parent, parentFamily, wallZ, ctx) {
   const mount = childVisual.mount ?? 'front';
   const fz = wallZ ?? frontZ(parentFamily);
   const pw = parent.span ?? parent.width ?? parent.depth ?? 0; // `span`: footprint incl. posts (gate)
@@ -128,10 +139,42 @@ export function mountOffset(childVisual, child, parent, parentFamily, wallZ) {
     default: off = [0, 0, fz];
   }
   // A family may place itself on a given parent (a blind inside a window, a screen under a pergola beam).
-  const own = getFamily(familyOf(childVisual.type).family)?.anchor?.(child, parent, parentFamily, mount);
+  const own = getFamily(familyOf(childVisual.type).family)?.anchor?.(child, parent, parentFamily, mount, ctx);
   if (own) off = own;
   const extra = Array.isArray(childVisual.offset) ? childVisual.offset : [0, 0, 0];
   return off.map((v, i) => v + (Number(extra[i]) || 0));
+}
+
+/** Items of the `sides` of a root as components (id `side-<name>-<i>`, the side name put in their `placement`). */
+function sidesComponents(common) {
+  const comps = [];
+  for (const [name, side] of Object.entries(common?.sides ?? {})) {
+    side.items.forEach((it, i) => {
+      const visual = it.visual && typeof it.visual === 'object' ? it.visual : it;
+      if (typeof visual.type !== 'string') return;
+      comps.push({ id: `side-${name}-${i}`, instances: [{ visual: { ...visual, placement: { ...visual.placement, side: name } } }] });
+    });
+  }
+  return comps;
+}
+
+/** The description of a closure turned onto its face (rotation about y) and tagged with where it stands (`meta.placed`). */
+function placedOnFace(description, plan) {
+  const root = plan.turn ? group('closure', [0, 0, 0], [description.root], [0, plan.turn, 0]) : description.root;
+  const { face, side, sideKnown, width, height, requestedWidth, requestedHeight, index, count } = plan;
+  return { ...description, root, meta: { ...description.meta, placed: { face, side, sideKnown, width, height, requestedWidth, requestedHeight, index, count } } };
+}
+
+/**
+ * Kind of context an `environment.support` asks for, when it is not the one of the family: a flat slab ('ground', 'road',
+ * 'roof', or 'deck' for a terrace under a product that has no terrace of its own). Null = the family's own context.
+ */
+function contextKindFor(ctxDef, fam, support) {
+  const walled = ctxDef === 'wall' || ctxDef === 'wall-void' || fam.needsContext;
+  if (['ground', 'road', 'roof'].includes(support)) return support; // asked for explicitly: it replaces any context
+  if (typeof ctxDef === 'function' && !fam.needsContext) return null; // a custom context stays as it is
+  if (support === 'terrace' && walled) return 'deck';
+  return null;
 }
 
 /** Union bounds of products placed in the scene. */
@@ -156,6 +199,13 @@ export function buildScene(x, opts = {}) {
   const item = toItem(x);
   const { family } = familyOf(item.visual.type);
   const root = normalizeVisual(item.visual);
+  // Items listed in the `sides` of the root (OQF 12.1.1) are drawn as components put on the named side.
+  const sideComps = sidesComponents(root.common);
+  // Zip screens and walls of a pergola stand between the posts of the face they are on (any of the four), side by side.
+  const closures = family === 'pergola'
+    ? planClosures(root, [...(item.components ?? []), ...sideComps].flatMap((c) => (c.instances ?? []).map((i) => i.visual)))
+    : new Map();
+  const effective = (visual) => closures.get(visual)?.visual ?? visual; // the visual with the size the closure gets on its face
   // Components that need room in the wall (a shutter in the reveal, a box over a window...) say so through the `fit` of their
   // family: the façade plane then moves forward of the parent window, which stays put (so the window is set back).
   const fits = [];
@@ -163,7 +213,7 @@ export function buildScene(x, opts = {}) {
     for (const inst of comp.instances ?? []) {
       if (!inst.visual || !isKnownType(inst.visual.type)) continue;
       const fam = getFamily(familyOf(inst.visual.type).family);
-      if (fam.fit) fits.push(fam.fit(normalizeVisual(inst.visual, root)));
+      if (fam.fit) fits.push(fam.fit(normalizeVisual(effective(inst.visual), root)));
     }
   }
   const hint = fits.length ? { recess: Math.max(...fits.map((f) => f.recess ?? 0)), topExtra: Math.max(...fits.map((f) => f.topExtra ?? 0)), wall: Math.max(...fits.map((f) => f.wall ?? 0)) } : null;
@@ -175,7 +225,7 @@ export function buildScene(x, opts = {}) {
   products.push({ key: 'root', family, visual: item.visual, description: buildVisual(item.visual), offset: rootOffset, norm: root });
 
   // Components (one level of nesting is enough for the supported families; recursion handles more).
-  const walkComponents = (comps, parentNorm, parentFamily, parentOffset, prefix) => {
+  const walkComponents = (comps, parentNorm, parentFamily, parentOffset, prefix, parentDesc) => {
     for (const comp of comps ?? []) {
       (comp.instances ?? []).forEach((inst, idx) => {
         const visual = inst.visual;
@@ -186,28 +236,49 @@ export function buildScene(x, opts = {}) {
           skipped.push({ key: key0, type: visual.type ?? null });
           return;
         }
-        const norm = normalizeVisual(visual, parentNorm);
+        const plan = parentNorm === root ? closures.get(visual) : undefined; // a closure of the root pergola
+        const eff = plan ? plan.visual : visual;
+        const norm = normalizeVisual(eff, parentNorm);
         const key = `${prefix}components/${comp.id}/${idx}`;
-        const off = mountOffset(visual, norm, parentNorm, parentFamily, parentFamily === family && hint ? wallZ : undefined).map((v, i) => v + parentOffset[i]);
-        products.push({ key, family: familyOf(visual.type).family, visual, description: buildVisual(visual, parentNorm), offset: off, norm });
-        walkComponents(inst.components, norm, familyOf(visual.type).family, off, `${key}/`);
+        const extra = Array.isArray(visual.offset) ? visual.offset : [0, 0, 0];
+        const off = (plan
+          ? plan.position.map((v, i) => v + (Number(extra[i]) || 0))
+          : mountOffset(visual, norm, parentNorm, parentFamily, parentFamily === family && hint ? wallZ : undefined, { bounds: boundsOf(parentDesc) })
+        ).map((v, i) => v + parentOffset[i]);
+        let description = buildVisual(eff, parentNorm);
+        if (plan) description = placedOnFace(description, plan);
+        products.push({ key, family: familyOf(visual.type).family, visual, description, offset: off, norm });
+        walkComponents(inst.components, norm, familyOf(visual.type).family, off, `${key}/`, description);
       });
     }
   };
-  walkComponents(item.components, root, family, rootOffset, '');
+  walkComponents(item.components, root, family, rootOffset, '', products[0].description);
+  walkComponents(sideComps, root, family, rootOffset, '', products[0].description);
 
   const bounds = unionBounds(products);
   if (opts.context !== false && opts.context !== null) {
     // The context is built in scene coordinates (the opening sits at the root's sill height).
-    const ctxDef = getFamily(family).context;
+    const fam = getFamily(family);
+    const ctxDef = fam.context;
+    // What the visual says of its surroundings (`environment`, `opening`) is the base; the options of the viewer prevail.
+    const envOpts = contextOptionsOf(root.common);
     const userOpts = typeof opts.context === 'object' ? opts.context : {};
-    const hintOpts = hint ? { wallThickness: Math.max(hint.wall, 200), topExtra: hint.topExtra, appui: true } : {};
-    const ctx = typeof ctxDef === 'function' ? ctxDef(root, bounds, frontZ(family), userOpts) : buildContext(ctxDef, family, root, bounds, wallZ, { ...userOpts, ...hintOpts });
+    const wallThickness = Math.max(hint?.wall ?? 0, hint ? 200 : 0, envOpts.wallThickness ?? 0) || undefined;
+    const hintOpts = hint ? { wallThickness, topExtra: hint.topExtra, appui: true } : {};
+    const kind = contextKindFor(ctxDef, fam, envOpts.support);
+    let ctx;
+    if (kind && GROUND_KINDS.includes(kind)) ctx = buildContext(kind, family, root, bounds, wallZ, { ...envOpts, ...userOpts });
+    else if (typeof ctxDef === 'function') ctx = ctxDef(root, bounds, frontZ(family), { ...envOpts, ...userOpts });
+    else {
+      // A wall-mounted pergola on a house or a wall stands against it: the back wall.
+      const walls = ctxDef === 'terrace' && !userOpts.walls && ['house', 'wall'].includes(envOpts.support) ? { walls: ['back'] } : {};
+      ctx = buildContext(ctxDef, family, root, bounds, wallZ, { ...envOpts, ...walls, ...userOpts, ...hintOpts });
+    }
     products.push({ key: 'context', family: 'context', visual: null, description: ctx, offset: [0, 0, 0] });
   }
   for (const p of products) delete p.norm;
   if (skipped.length) console.warn(`render-3d: ${skipped.length} component(s) not drawn (unsupported type): ${skipped.map((k) => k.type).join(', ')}`);
-  return { products, bounds, family, skipped };
+  return { products, bounds, family, skipped, common: root.common };
 }
 
 /** True when the item (root or a component) is a product that cannot be read without its wall (rolling products): thumbnails then keep a small wall. */

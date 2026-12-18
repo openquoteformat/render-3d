@@ -64,7 +64,8 @@ function tab(name) {
   $('pane-json').hidden = name !== 'json';
   $('pane-demo').hidden = name !== 'demo';
   if (name === 'demo' && !demo) {
-    demo = mountDemoConfigurator($('demo'), { sim, onItem: (item) => { box.value = JSON.stringify(item, null, 2); status.textContent = 'From the demo configurator.'; status.className = 'ok'; } });
+    // ?tariff=<url of a tariff.json>&product=<id> opens that tariff (and product) at once, without dropping a folder.
+    demo = mountDemoConfigurator($('demo'), { sim, tariffUrl: params.get('tariff') ?? undefined, productId: params.get('product') ?? undefined, onItem: (item) => { box.value = JSON.stringify(item, null, 2); status.textContent = 'From the demo configurator.'; status.className = 'ok'; } });
   }
 }
 $('tab-json').addEventListener('click', () => tab('json'));
@@ -72,4 +73,4 @@ $('tab-demo').addEventListener('click', () => tab('demo'));
 
 setBox(await (await fetch(items[params.get('item') ? items.findIndex((i) => i.id === params.get('item')) : 0]?.url ?? items[0].url)).json());
 itemSel.selectedIndex = Math.max(0, items.findIndex((i) => i.id === params.get('item')));
-if (params.get('tab') === 'demo') tab('demo');
+if (params.get('tab') === 'demo' || params.get('tariff')) tab('demo'); // a tariff in the URL opens the demo configurator

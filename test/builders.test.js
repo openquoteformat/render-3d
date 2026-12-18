@@ -145,6 +145,38 @@ test('pergola: LED presence per mode, with colour', () => {
   assert.equal(findAll(bl, (n) => n.part === 'led').length, bl.meta.bladeCount);
 });
 
+test('pergola: LEDs on blades and perimeter at once, with halos and a colour cycle flag', () => {
+  const d = buildPergola(pg({ led: 'all', ledCycle: true, ledColor: '#00ff88' }));
+  assert.equal(findAll(d, (n) => n.part === 'led').length, d.meta.bladeCount + 4);
+  assert.equal(d.materials.led.led, true);
+  assert.equal(d.materials.led.cycle, true);
+  assert.equal(d.meta.ledCycle, true);
+  // halos: one per blade, four under the beams, one pool on the ground; none counted in the bounds
+  assert.equal(findAll(d, (n) => n.kind === 'glow').length, d.meta.bladeCount + 4 + 1);
+  assert.ok(findAll(d, (n) => n.kind === 'light').every((l) => l.led === true && l.cycle === true));
+  const dim = buildPergola(pg());
+  assert.equal(findAll(dim, (n) => n.kind === 'glow').length, 0);
+  assert.equal(dim.materials.led.cycle, undefined);
+});
+
+test('pergola: spots under the front beam and intermediate posts', () => {
+  const d = buildPergola(pg({ spots: 5, midPosts: 2 }));
+  assert.equal(d.meta.spotCount, 5);
+  assert.equal(d.meta.hasLed, true); // spots light the terrace
+  assert.equal(findAll(d, (n) => /^spot\d+$/.test(n.name)).length, 5);
+  assert.equal(findAll(buildPergola(pg({ spots: 40 })), (n) => /^spot\d+$/.test(n.name)).length, 12); // drawn up to 12
+  const mid = findAll(d, (n) => /^post\.mid/.test(n.name));
+  assert.equal(mid.length, 2);
+  assert.ok(mid.every((m) => m.position[2] > 0)); // on the front face
+  assert.equal(buildPergola(pg()).meta.midPostCount, 0);
+  assert.throws(() => buildPergola(pg({ midPosts: 9 })), /midPosts must be between/);
+});
+
+test('pergola: a fabric or panel roof takes roofColor', () => {
+  const d = buildPergola(pg({ type: 'pergola/retractable', roofColor: '#336699' }));
+  assert.equal(d.materials.roof.color, '#336699');
+});
+
 test('pergola: validation', () => {
   assert.throws(() => buildPergola(pg({ posts: 3 })), /posts must be 2 or 4/);
   assert.throws(() => buildPergola(pg({ led: 'disco' })), /pergola.led must be one of/);
@@ -274,3 +306,21 @@ test('shutter box: plaster kind (to be rendered over)', () => {
   assert.throws(() => buildRollerShutter(rs({ box: { kind: 'plaster', shape: 'round' } })), /box.shape must be one of square, chamfered/);
 });
 
+
+test('pergola: roof follows the subtype (louvres, fabric, panel) and can be set outright', () => {
+  assert.equal(buildPergola(pg()).meta.roof, 'louvres');
+  const fabric = buildPergola(pg({ type: 'pergola/retractable' }));
+  assert.equal(fabric.meta.roof, 'fabric');
+  assert.equal(fabric.meta.bladeCount, 0); // no louvre to tilt
+  assert.ok(findAll(fabric, (n) => n.part === 'roof').length === 1);
+  assert.equal(buildPergola(pg({ type: 'pergola/fixed-roof' })).meta.roof, 'panel');
+  assert.equal(buildPergola(pg({ type: 'pergola/fixed-roof', roof: 'louvres' })).meta.roof, 'louvres');
+  assert.throws(() => buildPergola(pg({ roof: 'glass' })), /pergola.roof must be one of/);
+});
+
+test('context: the terrace slab takes the colour given by `deckColor`', () => {
+  const ctx = buildScene({ visual: { type: 'pergola/x', width: 3000, depth: 3000, height: 2400, posts: 4 } }, { context: { deckColor: '#bfae94' } }).products.at(-1).description;
+  assert.equal(ctx.materials.deck.color, '#bfae94');
+  const plain = buildScene({ visual: { type: 'pergola/x', width: 3000, depth: 3000, height: 2400, posts: 4 } }).products.at(-1).description;
+  assert.equal(plain.materials.deck.color, '#acb0b2');
+});

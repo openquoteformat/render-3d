@@ -18,9 +18,10 @@ const h = (tag, cls, txt) => {
 
 /**
  * @param {HTMLElement} host
- * @param {{ sim: {setItem(item)}, onItem?: (item) => void }} deps  the simulator to feed (and an optional spy)
+ * @param {{ sim: {setItem(item)}, onItem?: (item) => void, tariffUrl?: string, productId?: string }} deps  the simulator to feed (and an optional spy);
+ *        `tariffUrl` (and `productId`) open that tariff directly instead of the first bundled one
  */
-export function mountDemoConfigurator(host, { sim, onItem }) {
+export function mountDemoConfigurator(host, { sim, onItem, tariffUrl, productId }) {
   let tariff = null;
   let session = null;
   const open = new Set(); // expanded component panels, kept across renders
@@ -45,13 +46,13 @@ export function mountDemoConfigurator(host, { sim, onItem }) {
 
   const fail = (e) => { err.textContent = e ? String(e.message ?? e) : ''; };
 
-  async function load(promise) {
+  async function load(promise, wanted) {
     try {
       tariff = await promise;
       session = null;
       fail(null);
       renderTree();
-      const first = firstProduct(tariff.document.ranges ?? [], tariff.document.products);
+      const first = wanted && tariff.document.products[wanted] ? wanted : firstProduct(tariff.document.ranges ?? [], tariff.document.products);
       if (first) pick(first);
     } catch (e) { fail(e); }
   }
@@ -144,6 +145,11 @@ export function mountDemoConfigurator(host, { sim, onItem }) {
   host.addEventListener('dragover', (e) => e.preventDefault());
   host.addEventListener('drop', (e) => { e.preventDefault(); load(filesFromDrop(e.dataTransfer).then(tariffFromFiles)); });
 
-  load(tariffFromUrl(sel.value));
+  if (tariffUrl) {
+    // A tariff given by URL (?tariff=...): it becomes the selected entry of the list.
+    sel.add(new Option(tariffUrl.split('/').slice(-2).join('/'), tariffUrl), 0);
+    sel.selectedIndex = 0;
+  }
+  load(tariffFromUrl(sel.value), productId);
   return { reload: () => load(tariffFromUrl(sel.value)) };
 }

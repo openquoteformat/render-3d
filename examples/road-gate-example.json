@@ -1,0 +1,6 @@
+{
+  "id": "demo-gate-road-example",
+  "product": "Example picture of a gate by the road",
+  "visual": { "type": "gate/swing", "fidelity": "example", "environment": { "support": "road" }, "ordered": { "width": 3500, "height": 1600 }, "leaves": 2 },
+  "components": []
+}

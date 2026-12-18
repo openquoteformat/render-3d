@@ -57,7 +57,8 @@ The builders return plain objects (groups, boxes, extrusions with their section 
 | `window` | 1 to 6 leaves (fixed, casement, tilt-turn, tilt, sliding), hinge side, leaf shown open, material `pvc` / `alu` / `wood` (profile sections), bi-colour frame (interior/exterior RAL + finish), double glazing (tint, gloss, frosted) with spacer, handle height / colour, visible hinges, bead, drip, muntins, exterior sill |
 | `roller-shutter` | always in a wall opening (reveals, sill slab, placeholder window); mountings facade / reveal / integrated / interior, box kinds and shapes (box height, depth, radius, chamfer, or derived from the roll), roll direction, curved slats (alu / pvc), U guides, final rail, strap / crank / solar / motor on a chosen side, colours, open fraction; also as a component of a window |
 | `screen`, `blind` | zip screen (facade / reveal / under a pergola beam, fabric openness) and interior roller blind (reveal / sash), on the same rolling builder |
-| `pergola` | 2 posts (wall-mounted) or 4, size, structure and blade colours, blade angle 0 to 90, LED none / perimeter / blades with colour |
+| `pergola` | 2 posts (wall-mounted) or 4, size, structure and blade colours, blade angle 0 to 90, LED none / perimeter / blades with colour; closures on any of the four faces (`sides` or `placement.side`): zip screens side by side and sliding / fixed walls between the posts |
+| `sliding-wall` | `sliding-wall`, `sliding-wall/fixed`: simple glazed panels on a top and a floor rail (number, open, stacking side); a closure of a pergola or alone |
 | `gate` | `gate/swing` (1 or 2 leaves, equal or unequal, hinge side, inward / outward) and `gate/sliding` (slides left or right); infill bars / slats / solid / mesh / semi-open, straight or arched top, posts, motor, open state, colour; a pedestrian gate as a component |
 | `furniture` | `furniture/kitchen-base` (doors, drawers, sink, worktop), `furniture/vanity` (basin, mirror, taps), `furniture/desk-bench` (2, 4 or 6 seats, screens, sit-stand), `furniture/wardrobe` (bays, sliding or hinged doors) |
 | `bicycle` | `bicycle/city` (frame size, wheels, mudguards, panniers, dynamo, tyres) |
@@ -116,6 +117,8 @@ node scripts/serve.js            # then open http://127.0.0.1:8123/demo/index.ht
 
 `demo/index.html` is a static page: viewer on the left, a control panel on the right (product, dimensions, RAL colours, leaves and opening, glazing gloss, handle height, posts, blade angle, LED mode, shutter, door hinge / swing / panel). Every change builds the new item and sends the **diff** to `viewer.update()`; the last patch is displayed. A local copy of three.js sits in `vendor/` (import map, no CDN). Presets live in [examples/](examples/). URL parameters for scripted use: `example=<file name>`, `view=interior`, `open=0.6`, `az=0.5&el=0.2&zoom=1&off=dx,dy,dz` (mm), `patch=<url-encoded JSON patch>`, `bare=1` (only the 3D view), `item=<url-encoded JSON>` (show this item instead), `nocontext=1` (no wall), `noshadow=1`, `hide=<name prefixes>` (hide meshes, for debugging).
 
+`demo/common.html` shows the common members of `visual` (OQF 12.1.1): a house wall built from `environment` and the dimension layers, pergola accessories placed by `placement` (a glTF model, with its image as fallback), a road support, `fidelity`, and an item of an unknown family drawn as its image with the non-contractual mention (`?locale=fr` for French). Click in a dimension field: the line of that dimension (`viewer.showDimension(name)`) appears in the 3D view. Fields and precedence rules: [VISUAL-FIELDS.md](VISUAL-FIELDS.md), "Common members".
+
 Screenshots: with the server running, `SIZE=1400,1000 sh scripts/shot.sh "example=pergola-2-posts&bare=1" out.png` (installed Chrome, headless, software GL; use a window of at least 1200 x 800, smaller ones clip the canvas).
 
 ## Simulator
@@ -123,8 +126,9 @@ Screenshots: with the server running, `SIZE=1400,1000 sh scripts/shot.sh "exampl
 A mini 3D simulator in [simulator/](simulator/): **input = an OQF configured item, output = a 3D view** (plus price excl. tax, eco-contribution per scheme, measures and messages, drawn from the same JSON when present). The 3D side never needs the tariff: the host (a configurator) computes the item with its reader and hands it over.
 
 ```bash
-node scripts/serve.js 8123 ..          # serve the WORKSPACE root (the page reaches ../tools and ../spec by relative URLs)
-# open http://127.0.0.1:8123/render-3d/simulator/index.html
+node scripts/serve.js                  # serves this repository, plus ../tools/reader and ../spec/examples read only (the page reaches them by relative URLs)
+# open http://127.0.0.1:8123/simulator/index.html
+# or: node scripts/serve.js 8123 ..    # serve the WORKSPACE root, then open /render-3d/simulator/index.html
 ```
 
 The page has a JSON box (paste, edit, drop a `.json` file, or pick a bundled item: the view re-renders as you type), a house context toggle (wall with a roof edge; for pergolas a terrace and walls on the back / left / right sides with a wall colour), exterior / interior views, dimension lines, *Save image* (PNG) and glTF export. A second tab, the **demo configurator**, loads a tariff (bundled examples, a `tariff.json`, or a dropped package folder), shows the range tree, generates the option controls from the reader's result (choices with their allowed values, numbers with limits, hidden controls left out, collapsible controls for components), shows the product description with a variant selector (`default`, `simple`, `detailed`, `factory`, `supplier`) and feeds every new item to the simulator. It is optional: it is the only part that uses the reader.
@@ -155,6 +159,21 @@ await sim.exportGLTF();           // ArrayBuffer (.glb) of the products, house e
 sim.dispose();
 ```
 
+Presentation features (a second toolbar row in the view, `showcase: true` by default; `topbar: false` hides the first row; `labels: { play: 'Animer', ... }` translates the buttons; `background`, `groundColor`, `deckColor` tune the colours of the scene):
+
+```js
+sim.goToView('front');            // smooth flight to 'three-quarter' | 'front' | 'side' | 'top' | 'eye' (a person standing, eyes at 1.65 m)
+sim.goToAngle({ azimuth: -0.9, elevation: 0.2, margin: 1.5 });
+sim.play(true);                   // louvres tilt, zip screens go up and come back, a sliding wall opens and closes (sim.play(false) restores the item)
+sim.setAutoRotate(true);          // slow turntable; touching the view stops it
+sim.setLighting('dusk');          // evening: blended over 0.9 s ('day' to come back); LEDs of the product glow
+const usdz = await sim.exportUSDZ();   // Uint8Array for AR Quick Look (pergola anchored on the floor, screen / shutter / window on a wall)
+```
+
+`play` only moves what the item can move: `bladeAngle` of a pergola with louvres, `open` of screens, roller shutters, blinds, awnings, sliding walls and a few other families (`animation.js`, pure and tested). On iPhone and iPad the toolbar shows a real `<a rel="ar" href="blob:...usdz">` link (**View at home (AR)**) kept up to date after each change; elsewhere a button downloads the `.usdz`. The glTF button exports a `.glb`. The exports are a still of the current state (no animation inside the files) and leave the house context and the ground out.
+
+URL parameters of `simulator/index.html`: `?tariff=<url of a tariff.json>&product=<id>` opens that tariff (and product) in the demo configurator at once; `item`, `view`, `house`, `dims`, `walls`, `wall`, `tab` as before.
+
 The host owns the state; the simulator calls nothing back. `setItem` throws (and shows the message in the view) when the item cannot be drawn, for example an unknown `visual.type` at the root. The page needs the import map of `simulator/index.html`: `three`, `three/addons/`, and, for the demo configurator only, `@openquoteformat/reader/browser` (the browser-safe entry of `@openquoteformat/reader`, `tools/reader/src/browser.js`; the other entry needs `node:fs`). In this workspace the map points to relative paths; once published, point it to the npm packages (or a CDN copy) and import `createViewer` from `@openquoteformat/render-3d`.
 
 ### Adding a product family
@@ -165,13 +184,13 @@ One file `src/families/<name>.js` that ends with `registerFamily('<name>', { nor
 
 - Realism of joinery, next level: per-supplier profile sections (the section list is data: `src/profiles.js`), glazing bars with real sections, handles per model, frames set back in the reveal with an outside window board, rain-water details; Uw and acoustic values as OQF `measures`.
 - A photo of the customer's house as the background, with position and scale handles; sun position and orientation; a shareable configuration code.
-- Per-side options on pergolas (screens per side and per bay, LED strips per side): they need new profile members.
-- Viewer: orbit is horizontal-only for walled products (joinery) and free for pergolas; presets for more camera angles.
+- Per-bay options on pergolas (several bays on one side with posts between, LED strips per side): they need new profile members. Closures (screens, walls) on the four sides are drawn.
+- Viewer: orbit is horizontal-only for walled products (joinery) and free for pergolas. The USDZ / GLB files are a still (moving parts are not animated inside the files: that needs named pivot groups per product).
 
 ## Tests
 
 ```bash
-node --test test/        # 174 tests: car family, gate family, camera framing and tween, plugin contract, extrusion geometry, joinery builders, registry, patch/diff, colours, validation, examples, simulator item model and demo producer
+node --test test/        # 214 tests: AR anchor and .usdz check, named views, what moves and when, pergola roof kinds, terrace colour, pergola closures on four sides, sliding wall, car family, gate family, camera framing and tween, plugin contract, extrusion geometry, joinery builders, registry, patch/diff, colours, validation, examples, simulator item model and demo producer
 ```
 
 ## Limits and next steps
